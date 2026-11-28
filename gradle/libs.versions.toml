@@ -3,10 +3,10 @@ java-version = "21"
 
 # Logging og observability
 slf4j = "2.0.20"
-logback = "1.6.7"
+logback = "1.6.8"
 logback-syslog4j = "1.0.0"
 logstash-logback = "9.0"
-micrometer = "1.17.2"
+micrometer = "1.18.0"
 prometheus = "0.16.0"
 
 # Web og applikasjonsrammeverk
@@ -14,7 +14,7 @@ cxf-jaxws-blueprint = "7.0.1"
 cxf-core = "4.2.4"
 jakarta-servlet = "6.1.0"
 jakarta-ws-rs-api = "4.0.0"
-spring = "7.0.10"
+spring = "7.1.0"
 jetty = "12.1.15"
 
 # JSON og serialisering
@@ -64,7 +64,7 @@ jacoco = "0.8.16"
 
 # Gradle-plugins
 versions-plugin = "0.67.0"
-spotless = "8.11.0"
+spotless = "8.12.0"
 
 [libraries]
 
