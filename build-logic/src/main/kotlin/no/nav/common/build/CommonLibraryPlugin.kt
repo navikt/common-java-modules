@@ -4,7 +4,6 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 
 /** Setter opp felles Java-, test- og publiseringskonvensjoner for bibliotekmoduler. */
-@Suppress("unused")
 class CommonLibraryPlugin : Plugin<Project> {
     /** Registrerer pluginene, utvidelsene og oppsettsfunksjonene for biblioteket. */
     override fun apply(project: Project) {

@@ -10,7 +10,9 @@ public class ExceptionUtilsTest {
 
     @Test
     public void throwUnchecked() {
-        assertThrows(IOException.class, () -> ExceptionUtils.throwUnchecked(new IOException("checked")));
+        IOException exception = new IOException("checked");
+        assertThat(assertThrows(IOException.class, () -> ExceptionUtils.throwUnchecked(exception)))
+                .isSameAs(exception);
     }
 
     @Test

@@ -4,6 +4,7 @@ import java.sql.Timestamp;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@SuppressWarnings("ClassCanBeRecord")
 @AllArgsConstructor
 @Data
 public class StoredConsumerRecord {

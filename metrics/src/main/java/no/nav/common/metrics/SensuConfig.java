@@ -24,42 +24,42 @@ public class SensuConfig {
     public static final long SENSU_MIN_BATCH_TIME = 100;
     public static final long SENSU_MIN_QUEUE_SIZE = 100;
 
-    private String sensuHost;
-    private int sensuPort;
-    private String application;
-    private String hostname;
-    private String cluster;
-    private String namespace;
+    String sensuHost;
+    int sensuPort;
+    String application;
+    String hostname;
+    String cluster;
+    String namespace;
 
     /**
      *  How long we will wait before sending a new batch after a failure (in milliseconds)
      */
-    private long retryInterval;
+    long retryInterval;
 
     /**
      * How long we will wait to connect to sensu before failing (in milliseconds)
      */
-    private int connectTimeout;
+    int connectTimeout;
 
     /**
      * How large the underlying queue where all reports are stored before being sent in batches to sensu
      */
-    private int queueSize;
+    int queueSize;
 
     /**
      * Maximum time we will wait for a batch to build up before sending it to sensu (in milliseconds)
      */
-    private long maxBatchTime;
+    long maxBatchTime;
 
     /**
      * How many reports will be sent at once to sensu
      */
-    private int batchSize;
+    int batchSize;
 
     /**
      * If set to 'true' then a hook will be set up to flush metrics on shutdown
      */
-    private boolean cleanupOnShutdown;
+    boolean cleanupOnShutdown;
 
     public static SensuConfig defaultConfig() {
         return SensuConfig.builder()

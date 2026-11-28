@@ -9,12 +9,9 @@ import org.apache.cxf.ws.security.tokenstore.MemoryTokenStoreFactory;
 import org.apache.cxf.ws.security.tokenstore.SecurityToken;
 import org.apache.cxf.ws.security.tokenstore.TokenStore;
 import org.apache.cxf.ws.security.trust.STSClient;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Slf4j
 public class NAVOidcSTSClient extends STSClient {
-    private static final Logger logger = LoggerFactory.getLogger(NAVOidcSTSClient.class);
     private static TokenStore tokenStore;
     private final StsType stsType;
 
@@ -42,11 +39,11 @@ public class NAVOidcSTSClient extends STSClient {
 
         SecurityToken token = tokenStore.getToken(key);
         if (token == null) {
-            logger.debug("Missing token for user {}, fetching it from STS", userId);
+            log.debug("Missing token for user {}, fetching it from STS", userId);
             token = super.requestSecurityToken(appliesTo, action, requestType, binaryExchange);
             tokenStore.add(key, token);
         } else {
-            logger.debug("Retrived token for user {} from tokenStore", userId);
+            log.debug("Retrieved token for user {} from tokenStore", userId);
         }
         return token;
     }
@@ -80,7 +77,7 @@ public class NAVOidcSTSClient extends STSClient {
 
     private synchronized void createTokenStore() {
         if (tokenStore == null) {
-            logger.debug("Creating tokenStore");
+            log.debug("Creating tokenStore");
             tokenStore =
                     new MemoryTokenStoreFactory().newTokenStore(SecurityConstants.TOKEN_STORE_CACHE_INSTANCE, message);
         }

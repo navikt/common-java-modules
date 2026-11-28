@@ -9,6 +9,7 @@ public class Constants {
     public static final String OPEN_AM_ID_TOKEN_COOKIE_NAME = "ID_token";
 
     // Id token (SBS)
+    @SuppressWarnings("unused")
     public static final String AZURE_AD_B2C_ID_TOKEN_COOKIE_NAME = "selvbetjening-idtoken";
 
     // Custom claim for NAV ident, brukes i V1 av Azure AD. Skal ikke brukes i V2.

@@ -6,7 +6,6 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.the
 
 /** Setter opp Java-, test- og avhengighetskonvensjoner for bibliotekmoduler uten publisering. */
-@Suppress("unused")
 class CommonJavaPlugin : Plugin<Project> {
     /** Registrerer felles bygge- og testoppsett for bibliotekmoduler. */
     override fun apply(project: Project) {

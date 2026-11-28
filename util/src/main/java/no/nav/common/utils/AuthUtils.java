@@ -11,6 +11,7 @@ public class AuthUtils {
                                 String.format("%s:%s", username, password).getBytes());
     }
 
+    @SuppressWarnings("unused")
     public static String bearerToken(String token) {
         return "Bearer " + token;
     }

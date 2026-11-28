@@ -49,7 +49,7 @@ public class OracleJdbcTemplateProducerRepository implements KafkaProducerReposi
     @SneakyThrows
     @Override
     public void deleteRecords(List<Long> ids) {
-        String sql = format("DELETE FROM %s WHERE %s " + inClause(ids.size()), producerRecordTable, ID);
+        String sql = format("DELETE FROM %s WHERE %s %s", producerRecordTable, ID, inClause(ids.size()));
 
         jdbcTemplate.update(sql, ids.toArray());
     }
@@ -67,11 +67,8 @@ public class OracleJdbcTemplateProducerRepository implements KafkaProducerReposi
     @Override
     public List<StoredProducerRecord> getRecords(int maxMessages, List<String> topics) {
         String sql = format(
-                "SELECT * FROM %s WHERE %s " + inClause(topics.size()) + " ORDER BY %s FETCH NEXT %d ROWS ONLY",
-                producerRecordTable,
-                TOPIC,
-                ID,
-                maxMessages);
+                "SELECT * FROM %s WHERE %s %s ORDER BY %s FETCH NEXT %d ROWS ONLY",
+                producerRecordTable, TOPIC, inClause(topics.size()), ID, maxMessages);
 
         return jdbcTemplate.query(sql, DatabaseUtils::fetchProducerRecords, topics.toArray());
     }

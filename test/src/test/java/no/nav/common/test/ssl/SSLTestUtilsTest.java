@@ -151,7 +151,6 @@ public class SSLTestUtilsTest {
         assertEquals(200, responseStatus);
 
         // Act & Assert
-        //noinspection DataFlowIssue
         assertThrows(IllegalArgumentException.class, () -> SSLTestUtils.createSSLContext(null));
     }
 

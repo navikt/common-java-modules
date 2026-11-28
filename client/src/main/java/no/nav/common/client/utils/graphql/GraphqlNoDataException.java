@@ -6,6 +6,7 @@ public class GraphqlNoDataException extends RuntimeException {
         super("Graphql response mangler data");
     }
 
+    @SuppressWarnings("unused")
     public GraphqlNoDataException(String message) {
         super(message);
     }

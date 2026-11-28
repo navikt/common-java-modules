@@ -3,6 +3,7 @@ package no.nav.common.test.match;
 import java.util.function.Predicate;
 import org.hamcrest.Matcher;
 
+@SuppressWarnings("unused")
 public final class Matchers {
 
     private Matchers() {}

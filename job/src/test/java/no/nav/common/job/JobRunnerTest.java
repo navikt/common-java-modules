@@ -74,7 +74,7 @@ public class JobRunnerTest {
         assertEquals(
                 "Job started. jobName=test jobId=id", jobAppender.list.get(0).getFormattedMessage());
         assertEquals(
-                "Job failed. jobName=test jobId=id", jobAppender.list.get(1).getMessage());
+                "Job failed. jobName=test jobId=id", jobAppender.list.get(1).getFormattedMessage());
     }
 
     @Test

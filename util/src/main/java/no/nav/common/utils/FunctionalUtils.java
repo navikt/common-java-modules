@@ -11,6 +11,7 @@ import no.nav.common.utils.fn.UnsafeConsumer;
 import no.nav.common.utils.fn.UnsafeFunction;
 import no.nav.common.utils.fn.UnsafeSupplier;
 
+@SuppressWarnings("unused")
 public class FunctionalUtils {
 
     public static <T, U> BiConsumer<T, U> sneaky(UnsafeBiConsumer<T, U> unsafeBiConsumer) {
@@ -29,8 +30,9 @@ public class FunctionalUtils {
         return function;
     }
 
+    @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     public static <A, B, R> Function<A, Optional<R>> combineOptional(
-            Optional<B> optionalB, BiFunction<A, B, R> biConsumer) {
-        return a -> optionalB.map(b -> biConsumer.apply(a, b));
+            Optional<B> optionalB, BiFunction<A, B, R> biFunction) {
+        return a -> optionalB.map(b -> biFunction.apply(a, b));
     }
 }

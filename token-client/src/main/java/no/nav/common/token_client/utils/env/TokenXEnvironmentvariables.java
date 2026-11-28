@@ -2,7 +2,7 @@ package no.nav.common.token_client.utils.env;
 
 /**
  * Environment variables that are injected into NAIS applications configured with TokenX.
- * See: https://doc.nais.io/security/auth/tokenx/#runtime-variables-credentials
+ * See: <a href="https://doc.nais.io/security/auth/tokenx/#runtime-variables-credentials">...</a>
  */
 public class TokenXEnvironmentvariables {
 

@@ -2,8 +2,9 @@ package no.nav.common.kafka.util;
 
 /**
  * Environment variables that are injected into the application when using Aiven Kafka on NAIS
- * See: https://doc.nais.io/addons/kafka/#application-config
+ * See: <a href="https://doc.nais.io/addons/kafka/#application-config">...</a>
  */
+@SuppressWarnings("unused")
 public class KafkaEnvironmentVariables {
 
     public static final String KAFKA_BROKERS = "KAFKA_BROKERS";

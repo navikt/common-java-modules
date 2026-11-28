@@ -71,7 +71,7 @@ public class InstanceSwitcherTest {
     }
 
     @Test
-    public void skalSimulereInvocationTargetException() throws InvocationTargetException {
+    public void skalSimulereInvocationTargetException() {
         String nokkel = "mock";
 
         setProperty("tillatmock", "true");

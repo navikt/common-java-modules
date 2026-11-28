@@ -1,6 +1,7 @@
 package no.nav.common.auth.oidc.filter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.nimbusds.jwt.JWTClaimsSet;
@@ -12,11 +13,13 @@ public class AzureAdUserRoleResolverTest {
     @Test
     public void resolve_subEqualsOid_returnsSystemUser() {
         AzureAdUserRoleResolver resolver = new AzureAdUserRoleResolver();
+        @SuppressWarnings("StringOperationCanBeSimplified")
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                 .claim("sub", new String("test")) // Wrap with new String() to test equals() vs ==
                 .claim("oid", "test")
                 .build();
 
+        assertNotSame(jwtClaimsSet.getClaim("sub"), jwtClaimsSet.getClaim("oid"));
         assertEquals(UserRole.SYSTEM, resolver.resolve(jwtClaimsSet));
     }
 

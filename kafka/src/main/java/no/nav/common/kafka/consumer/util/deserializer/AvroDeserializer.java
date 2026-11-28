@@ -48,6 +48,7 @@ public class AvroDeserializer<T> implements Deserializer<T> {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public T deserialize(String topic, byte[] data) {
         return (T) kafkaAvroDeserializer.deserialize(topic, data);
     }

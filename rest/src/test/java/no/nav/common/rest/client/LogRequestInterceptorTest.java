@@ -134,9 +134,11 @@ public class LogRequestInterceptorTest {
             assertThat(response.code()).isEqualTo(200);
             assertThat(filterAppender.list).hasSize(1);
             assertThat(filterAppender.list)
-                    .allMatch(iLoggingEvent -> iLoggingEvent.getMessage().contains("url=http://localhost"));
+                    .allMatch(
+                            iLoggingEvent -> iLoggingEvent.getFormattedMessage().contains("url=http://localhost"));
             assertThat(filterAppender.list)
-                    .allMatch(iLoggingEvent -> !iLoggingEvent.getMessage().contains("queryparm"));
+                    .allMatch(iLoggingEvent ->
+                            !iLoggingEvent.getFormattedMessage().contains("queryparm"));
         }
     }
 }

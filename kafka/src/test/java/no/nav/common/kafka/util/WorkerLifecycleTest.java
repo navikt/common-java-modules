@@ -2,6 +2,7 @@ package no.nav.common.kafka.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.AdditionalAnswers.delegatesTo;
@@ -483,7 +484,7 @@ public class WorkerLifecycleTest {
             try {
                 IllegalStateException failure =
                         assertThrows(IllegalStateException.class, () -> lifecycle.close(TIMEOUT));
-                assertTrue(failure.getCause() instanceof InterruptedException);
+                assertInstanceOf(InterruptedException.class, failure.getCause());
             } finally {
                 assertTrue(Thread.interrupted(), "Avbrutt venting skal gjenopprette interrupt-statusen");
             }
@@ -577,10 +578,10 @@ public class WorkerLifecycleTest {
     @Test
     public void skal_melde_nullpekerfeil_fra_manglende_ressurslukking() {
         WorkerLifecycle lifecycle = new WorkerLifecycle(1, null, false);
-        assertTrue(
+        assertInstanceOf(
+                NullPointerException.class,
                 assertThrows(IllegalStateException.class, () -> lifecycle.close(TIMEOUT))
-                                .getCause()
-                        instanceof NullPointerException);
+                        .getCause());
     }
 
     @Test
@@ -625,7 +626,7 @@ public class WorkerLifecycleTest {
         assertEquals(1, original.getSuppressed().length);
         assertEquals(cleanupFailure, original.getSuppressed()[0]);
         assertEquals(1, cleanupFailure.getSuppressed().length);
-        assertTrue(cleanupFailure.getSuppressed()[0] instanceof AssertionError);
+        assertInstanceOf(AssertionError.class, cleanupFailure.getSuppressed()[0]);
     }
 
     public static void ryddExecutor(ExecutorService executor, Throwable original, Runnable cleanup)

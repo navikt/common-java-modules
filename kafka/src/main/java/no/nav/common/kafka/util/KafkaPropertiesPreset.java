@@ -6,6 +6,7 @@ import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 import org.apache.kafka.common.serialization.ByteArraySerializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 
+@SuppressWarnings("unused")
 public class KafkaPropertiesPreset {
 
     public static Properties onPremDefaultConsumerProperties(

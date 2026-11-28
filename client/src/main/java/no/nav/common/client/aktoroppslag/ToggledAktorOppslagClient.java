@@ -11,6 +11,7 @@ import no.nav.common.types.identer.Fnr;
 /**
  * Midlertidig klient for å toggle mellom bruk av Aktørregisteret og PDL som kilde for aktøroppslag.
  */
+@SuppressWarnings("unused")
 public class ToggledAktorOppslagClient implements AktorOppslagClient {
 
     private final AktorregisterHttpClient aktorregisterOppslagClient;
@@ -19,6 +20,7 @@ public class ToggledAktorOppslagClient implements AktorOppslagClient {
 
     private final Supplier<Boolean> brukPdlAktorOppslag;
 
+    @SuppressWarnings("unused")
     public ToggledAktorOppslagClient(
             AktorregisterHttpClient aktorregisterOppslagClient,
             PdlAktorOppslagClient pdlAktorOppslagClient,

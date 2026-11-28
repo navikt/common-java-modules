@@ -6,6 +6,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import no.nav.common.cxf.jetty.JettyTestServer;
@@ -17,6 +18,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 import org.apache.servicemix.examples.cxf.HelloWorld;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
@@ -29,10 +31,10 @@ public class LoggingInterceptorIntegrationTestServer extends JettyTestServer {
     AppenderBase<ILoggingEvent> appender;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         LoggerContext iLoggerFactory = (LoggerContext) LoggerFactory.getILoggerFactory();
         ch.qos.logback.classic.Logger rootLogger = iLoggerFactory.getLogger("ROOT");
-        appender = new AppenderBase<ILoggingEvent>() {
+        appender = new AppenderBase<>() {
             @Override
             protected void append(ILoggingEvent iLoggingEvent) {
                 if (iLoggingEvent.getMessage().contains("Headers")) {
@@ -45,7 +47,7 @@ public class LoggingInterceptorIntegrationTestServer extends JettyTestServer {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         appender.stop();
     }
 
@@ -71,14 +73,16 @@ public class LoggingInterceptorIntegrationTestServer extends JettyTestServer {
         assertThat(logline).contains("LoggeTest");
     }
 
-    private void sendRequest(String url) {
+    private void sendRequest(String url) throws IOException {
         OkHttpClient client = RestClient.baseClientBuilder()
                 .cookieJar(new CookieJar() {
                     @Override
-                    public void saveFromResponse(HttpUrl url, List<Cookie> cookies) {}
+                    public void saveFromResponse(@NonNull HttpUrl url, @NonNull List<Cookie> cookies) {
+                        // Testen bruker faste cookies og skal ikke lagre cookies fra responsen.
+                    }
 
                     @Override
-                    public List<Cookie> loadForRequest(HttpUrl url) {
+                    public @NonNull List<Cookie> loadForRequest(@NonNull HttpUrl url) {
                         return Collections.singletonList(new Cookie.Builder()
                                 .domain("test.local")
                                 .name("ID_token")
@@ -96,9 +100,7 @@ public class LoggingInterceptorIntegrationTestServer extends JettyTestServer {
                 .build();
 
         try (Response response = client.newCall(request).execute()) {
-
-        } catch (Exception e) {
-            e.printStackTrace();
+            assertThat(response.isSuccessful()).isTrue();
         }
     }
 }

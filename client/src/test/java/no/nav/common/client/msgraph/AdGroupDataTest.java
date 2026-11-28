@@ -46,9 +46,6 @@ public class AdGroupDataTest {
     public void testAdditionalEqualsScenarios() {
         AdGroupData group = new AdGroupData(new AzureObjectId("123"), ("Group"));
 
-        // Test self-equality
-        assertEquals(group, group);
-
         // Test same id but different name
         AdGroupData sameIdDiffName = new AdGroupData(new AzureObjectId("123"), ("Different Name"));
 

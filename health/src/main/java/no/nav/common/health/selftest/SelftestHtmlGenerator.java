@@ -16,9 +16,10 @@ import lombok.SneakyThrows;
 import no.nav.common.health.HealthCheckResult;
 import no.nav.common.utils.EnvironmentUtils;
 
+@SuppressWarnings("unused")
 public class SelftestHtmlGenerator {
 
-    private static final String htmlTemplate = readResourceFile("/selftest/SelfTestPage.html");
+    private static final String HTML_TEMPLATE = readHtmlTemplate();
 
     public static String generate(List<SelftTestCheckResult> checkResults) {
         return generate(checkResults, EnvironmentUtils.resolveHostName(), LocalDateTime.now());
@@ -30,10 +31,10 @@ public class SelftestHtmlGenerator {
 
         List<String> feilendeKomponenter = checkResults.stream()
                 .filter(cr -> cr.checkResult.isUnhealthy() && cr.selfTestCheck.isCritical())
-                .map(cr -> cr.selfTestCheck.getDescription().replaceAll(",", "."))
+                .map(cr -> cr.selfTestCheck.getDescription().replace(",", "."))
                 .collect(Collectors.toList());
 
-        String html = htmlTemplate;
+        String html = HTML_TEMPLATE;
         html = html.replace(
                 "${aggregertStatus}", getStatusNavnElement(SelfTestUtils.aggregateStatus(checkResults), "span"));
         html = html.replace("${resultater}", String.join("\n", tabellrader));
@@ -48,15 +49,11 @@ public class SelftestHtmlGenerator {
     }
 
     private static String getStatusNavnElement(SelfTestStatus selfTestStatus, String nodeType) {
-        switch (selfTestStatus == null ? SelfTestStatus.ERROR : selfTestStatus) {
-            case ERROR:
-                return getHtmlNode(nodeType, "roundSmallBox error", "ERROR");
-            case WARNING:
-                return getHtmlNode(nodeType, "roundSmallBox warning", "WARNING");
-            case OK:
-            default:
-                return getHtmlNode(nodeType, "roundSmallBox ok", "OK");
-        }
+        return switch (selfTestStatus == null ? SelfTestStatus.ERROR : selfTestStatus) {
+            case ERROR -> getHtmlNode(nodeType, "roundSmallBox error", "ERROR");
+            case WARNING -> getHtmlNode(nodeType, "roundSmallBox warning", "WARNING");
+            default -> getHtmlNode(nodeType, "roundSmallBox ok", "OK");
+        };
     }
 
     private static String getHtmlNode(String nodeType, String classes, String content) {
@@ -104,8 +101,9 @@ public class SelftestHtmlGenerator {
     }
 
     @SneakyThrows
-    private static String readResourceFile(String fileName) {
-        try (InputStream resourceStream = SelftestHtmlGenerator.class.getResourceAsStream(fileName)) {
+    private static String readHtmlTemplate() {
+        try (InputStream resourceStream =
+                SelftestHtmlGenerator.class.getResourceAsStream("/selftest/SelfTestPage.html")) {
             return new String(resourceStream.readAllBytes(), StandardCharsets.UTF_8);
         }
     }

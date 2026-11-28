@@ -12,12 +12,14 @@ public class AssertUtilsTest {
     @Test
     public void assertNotNull_() {
         assertThat(assertNotNull("test")).isEqualTo("test");
+        //noinspection DataFlowIssue
         assertThatThrownBy(() -> assertNotNull(null)).isExactlyInstanceOf(IllegalStateException.class);
     }
 
     @Test
     public void assertTrue_() {
         assertThat(assertTrue(true)).isTrue();
+        //noinspection DataFlowIssue
         assertThatThrownBy(() -> assertTrue(false)).isExactlyInstanceOf(IllegalStateException.class);
     }
 }

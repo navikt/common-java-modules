@@ -3,11 +3,9 @@ package no.nav.common.auth.context;
 import static java.util.Optional.ofNullable;
 
 import java.util.Optional;
-import lombok.extern.slf4j.Slf4j;
 import no.nav.common.utils.fn.UnsafeRunnable;
 import no.nav.common.utils.fn.UnsafeSupplier;
 
-@Slf4j
 public class AuthContextHolderThreadLocal implements AuthContextHolder {
 
     private static AuthContextHolderThreadLocal instance;

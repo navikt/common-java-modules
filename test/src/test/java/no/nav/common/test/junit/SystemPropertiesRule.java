@@ -1,6 +1,7 @@
 package no.nav.common.test.junit;
 
 import java.util.Properties;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -17,14 +18,14 @@ public class SystemPropertiesRule implements BeforeEachCallback, AfterEachCallba
     }
 
     @Override
-    public void beforeEach(ExtensionContext context) {
+    public void beforeEach(@Nullable ExtensionContext context) {
         initialSystemProperties = copy(System.getProperties());
         evaluating = true;
         System.getProperties().putAll(configuredProperties);
     }
 
     @Override
-    public void afterEach(ExtensionContext context) {
+    public void afterEach(@Nullable ExtensionContext context) {
         evaluating = false;
         System.setProperties(initialSystemProperties);
     }

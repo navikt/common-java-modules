@@ -1,6 +1,5 @@
 package no.nav.common.rest.client;
 
-import static java.lang.String.format;
 import static no.nav.common.rest.filter.LogRequestFilter.NAV_CALL_ID_HEADER_NAME;
 import static no.nav.common.rest.filter.LogRequestFilter.NAV_CONSUMER_ID_HEADER_NAME;
 import static no.nav.common.utils.EnvironmentUtils.getApplicationName;
@@ -14,13 +13,14 @@ import okhttp3.HttpUrl;
 import okhttp3.Interceptor;
 import okhttp3.Request;
 import okhttp3.Response;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.MDC;
 
 @Slf4j
 public class LogRequestInterceptor implements Interceptor {
 
     @Override
-    public Response intercept(Chain chain) throws IOException {
+    public @NotNull Response intercept(@NotNull Chain chain) throws IOException {
         Request original = chain.request();
         Request.Builder requestBuilder = original.newBuilder();
 
@@ -42,21 +42,25 @@ public class LogRequestInterceptor implements Interceptor {
             Response response = chain.proceed(request);
             long timeTakenMs = System.currentTimeMillis() - requestStarted;
             if (response.isSuccessful()) {
-                log.debug(format(
-                        "OUT status=%s method=%s time=%dms url=%s",
-                        response.code(), request.method(), timeTakenMs, url));
+                log.debug(
+                        "OUT status={} method={} time={}ms url={}",
+                        response.code(),
+                        request.method(),
+                        timeTakenMs,
+                        url);
             } else {
-                log.warn(format(
-                        "Request not successful: status=%s method=%s time=%dms url=%s",
-                        response.code(), request.method(), timeTakenMs, url));
+                log.warn(
+                        "Request not successful: status={} method={} time={}ms url={}",
+                        response.code(),
+                        request.method(),
+                        timeTakenMs,
+                        url);
             }
             return response;
         } catch (Throwable exception) {
             long timeTakenMs = System.currentTimeMillis() - requestStarted;
 
-            log.error(
-                    format("Request failed: method=%s time=%dms url=%s", request.method(), timeTakenMs, url),
-                    exception);
+            log.error("Request failed: method={} time={}ms url={}", request.method(), timeTakenMs, url, exception);
             throw exception;
         }
     }

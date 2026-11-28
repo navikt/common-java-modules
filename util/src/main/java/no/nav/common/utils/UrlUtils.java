@@ -15,6 +15,7 @@ public class UrlUtils {
     public static String createServiceUrl(
             @NonNull String appName, @NonNull String namespace, boolean withAppContextPath) {
         String contextPath = withAppContextPath ? "/" + appName : "";
+        //noinspection HttpUrlsUsage
         return String.format("http://%s.%s.svc.nais.local%s", appName, namespace, contextPath);
     }
 
@@ -89,6 +90,6 @@ public class UrlUtils {
                             : path.contains("://") ? path : startMedSlash(path));
             lastEndsWithSlash = path.endsWith("/");
         }
-        return sb.length() == 0 ? "/" : sb.toString();
+        return sb.isEmpty() ? "/" : sb.toString();
     }
 }

@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
 import no.nav.common.health.HealthCheckResult;
 import no.nav.common.health.HealthCheckUtils;
 import no.nav.common.rest.client.RestClient;
@@ -17,7 +16,6 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
-@Slf4j
 public class NorgHttp2Client implements Norg2Client {
 
     private final String norg2Url;
@@ -29,6 +27,7 @@ public class NorgHttp2Client implements Norg2Client {
         this.client = RestClient.baseClient();
     }
 
+    @SuppressWarnings("unused")
     public NorgHttp2Client(String norg2Url, OkHttpClient client) {
         this.norg2Url = norg2Url;
         this.client = client;

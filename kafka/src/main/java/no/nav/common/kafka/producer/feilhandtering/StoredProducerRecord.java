@@ -3,6 +3,7 @@ package no.nav.common.kafka.producer.feilhandtering;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@SuppressWarnings("ClassCanBeRecord")
 @AllArgsConstructor
 @Data
 public class StoredProducerRecord {

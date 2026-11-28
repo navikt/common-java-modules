@@ -31,6 +31,7 @@ public class CookieUtils {
         return newCookie;
     }
 
+    @SuppressWarnings("unused")
     public static Cookie createCookie(String name, String value, Date expireAt, HttpServletRequest request) {
         return createCookie(name, value, cookieDomain(request), "/", dateToCookieMaxAge(expireAt), request.isSecure());
     }

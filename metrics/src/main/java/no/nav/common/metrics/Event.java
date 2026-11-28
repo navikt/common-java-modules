@@ -8,11 +8,17 @@ import static no.nav.common.log.MDCConstants.MDC_USER_ID;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import lombok.Getter;
 import org.slf4j.MDC;
 
+@SuppressWarnings("unused")
 public class Event {
     final String name;
+
+    @Getter
     final Map<String, Object> fields = new HashMap<>();
+
+    @Getter
     final Map<String, String> tags = new HashMap<>();
 
     private static final String[] MDC_VARIABLES = {MDC_CALL_ID, MDC_USER_ID, MDC_REQUEST_ID, MDC_CONSUMER_ID};
@@ -32,14 +38,7 @@ public class Event {
         return this;
     }
 
-    public Map<String, Object> getFields() {
-        return fields;
-    }
-
-    public Map<String, String> getTags() {
-        return tags;
-    }
-
+    @SuppressWarnings("UnusedReturnValue")
     public Event setSuccess() {
         return addFieldToReport("success", true);
     }

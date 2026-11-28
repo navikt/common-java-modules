@@ -13,10 +13,13 @@ import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
 import org.apache.cxf.message.Message;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
 
+@SuppressWarnings("unused")
 public class CXFClient<T> {
 
     public final JaxWsProxyFactoryBean factoryBean = new JaxWsProxyFactoryBean();
     final Class<T> serviceClass;
+
+    @SuppressWarnings("rawtypes")
     final List<Handler> handlerChain = new ArrayList<>();
 
     STSMode stsMode = STSMode.NO_STS;
@@ -28,7 +31,7 @@ public class CXFClient<T> {
         boolean loggSecurityHeader = Boolean.getBoolean("no.nav.common.cxf.cxfclient.logging.logg-securityheader");
         factoryBean.getFeatures().add(new LoggingFeatureUtenBinaryOgUtenSamlTokenLogging(!loggSecurityHeader));
         factoryBean.getFeatures().add(new WSAddressingFeature());
-        factoryBean.setProperties(new HashMap<String, Object>());
+        factoryBean.setProperties(new HashMap<>());
         this.serviceClass = serviceClass;
     }
 
@@ -70,7 +73,7 @@ public class CXFClient<T> {
         return this;
     }
 
-    public CXFClient<T> withHandler(Handler handler, Handler... moreHandlers) {
+    public CXFClient<T> withHandler(Handler<?> handler, Handler<?>... moreHandlers) {
         handlerChain.add(handler);
         handlerChain.addAll(asList(moreHandlers));
         return this;
@@ -97,9 +100,9 @@ public class CXFClient<T> {
 
     public T build() {
         factoryBean.getFeatures().add(new TimeoutFeature(receiveTimeout, connectionTimeout));
-        return (T) Proxy.newProxyInstance(
+        return serviceClass.cast(Proxy.newProxyInstance(
                 Thread.currentThread().getContextClassLoader(),
-                new Class[] {serviceClass},
-                new CXFClientInvocationHandler(this));
+                new Class<?>[] {serviceClass},
+                new CXFClientInvocationHandler<>(this)));
     }
 }

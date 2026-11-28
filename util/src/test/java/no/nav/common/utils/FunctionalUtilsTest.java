@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Optional;
 import lombok.Builder;
-import lombok.Value;
 import org.junit.jupiter.api.Test;
 
 public class FunctionalUtilsTest {
@@ -30,10 +29,6 @@ public class FunctionalUtilsTest {
                 .isEmpty();
     }
 
-    @Value
     @Builder
-    private static class TestObject {
-        boolean aBoolean;
-        String string;
-    }
+    private record TestObject(boolean aBoolean, String string) {}
 }

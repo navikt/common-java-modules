@@ -17,6 +17,7 @@ import org.apache.kafka.common.serialization.ShortDeserializer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.UUIDDeserializer;
 
+@SuppressWarnings("ALL")
 public class Deserializers {
 
     public static Deserializer<String> stringDeserializer() {

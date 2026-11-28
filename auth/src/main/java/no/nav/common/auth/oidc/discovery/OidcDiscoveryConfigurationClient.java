@@ -3,16 +3,14 @@ package no.nav.common.auth.oidc.discovery;
 import static no.nav.common.rest.client.RestUtils.parseJsonResponseOrThrow;
 
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import no.nav.common.rest.client.RestClient;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 public class OidcDiscoveryConfigurationClient {
-
-    private static final Logger log = LoggerFactory.getLogger(OidcDiscoveryConfigurationClient.class);
 
     private final OkHttpClient client;
 
@@ -31,7 +29,7 @@ public class OidcDiscoveryConfigurationClient {
         try (Response response = client.newCall(request).execute()) {
             return parseJsonResponseOrThrow(response, OidcDiscoveryConfiguration.class);
         } catch (Exception e) {
-            log.error("Failed to retrieve discovery configuration from " + discoveryUrl, e);
+            log.error("Failed to retrieve discovery configuration from {}", discoveryUrl, e);
             throw e;
         }
     }

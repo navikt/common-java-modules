@@ -58,29 +58,6 @@ public class MetricsIntegrationTest extends JettyTestServer {
         hi(subjectClient);
         hi(subjectClient);
         hi(subjectClient);
-
-        //        List<MetricsTestUtils.PrometheusLine> scrape = MetricsTestUtils.scrape();
-        //
-        //        assertThat(scrape).anySatisfy(equalCounter(new
-        // MetricsTestUtils.PrometheusLine("cxf_client_seconds_count", 2)
-        //                .addLabel("sts", "NO_STS")
-        //                .addLabel("method", "sayHi")
-        //                .addLabel("success", "true")
-        //        ));
-        //
-        //        assertThat(scrape).anySatisfy(equalCounter(new
-        // MetricsTestUtils.PrometheusLine("cxf_client_seconds_count", 3)
-        //                .addLabel("sts", "SYSTEM_USER")
-        //                .addLabel("method", "sayHi")
-        //                .addLabel("success", "false")
-        //        ));
-        //
-        //        assertThat(scrape).anySatisfy(equalCounter(new
-        // MetricsTestUtils.PrometheusLine("cxf_client_seconds_count", 4)
-        //                .addLabel("sts", "SUBJECT")
-        //                .addLabel("method", "sayHi")
-        //                .addLabel("success", "false")
-        //        ));
     }
 
     private void hi(HelloWorld helloWorld) {

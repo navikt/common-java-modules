@@ -16,7 +16,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 public class CXFClientInvocationHandlerTest {
 
-    private StsConfig stsConfig = StsConfig.builder()
+    private final StsConfig stsConfig = StsConfig.builder()
             .url("https://dummy.sts.url")
             .username("dummyUsername")
             .password("dummyPassword")
@@ -24,8 +24,9 @@ public class CXFClientInvocationHandlerTest {
 
     @Test
     public void shouldReturnTheExceptionTypeTheConsumerIsExpecting() throws Throwable {
-        CXFClient client = new CXFClient<>(DummyWebService.class).configureStsForSubject(stsConfig);
-        CXFClientInvocationHandler cxfClientInvocationHandler = new CXFClientInvocationHandler(client);
+        CXFClient<DummyWebService> client = new CXFClient<>(DummyWebService.class).configureStsForSubject(stsConfig);
+        CXFClientInvocationHandler<DummyWebService> cxfClientInvocationHandler =
+                new CXFClientInvocationHandler<>(client);
 
         DummyWebServiceException expectedException = new DummyWebServiceException("Expected exception");
         InvocationTargetException expectedExceptionWrapped = new InvocationTargetException(expectedException);
@@ -51,8 +52,9 @@ public class CXFClientInvocationHandlerTest {
 
     @Test
     public void shouldNotAffectExceptionsNotWrappedInInvocationTargetException() throws Throwable {
-        CXFClient client = new CXFClient<>(DummyWebService.class).configureStsForSubject(stsConfig);
-        CXFClientInvocationHandler cxfClientInvocationHandler = new CXFClientInvocationHandler(client);
+        CXFClient<DummyWebService> client = new CXFClient<>(DummyWebService.class).configureStsForSubject(stsConfig);
+        CXFClientInvocationHandler<DummyWebService> cxfClientInvocationHandler =
+                new CXFClientInvocationHandler<>(client);
 
         RuntimeException expectedException = new RuntimeException("Expected exception");
 
@@ -76,16 +78,17 @@ public class CXFClientInvocationHandlerTest {
     }
 
     private interface DummyWebService {
+        @SuppressWarnings("unused")
         String webServiceCall() throws DummyWebServiceException;
     }
 
-    private class DefaultDummyWebService implements DummyWebService {
+    private static class DefaultDummyWebService implements DummyWebService {
         public String webServiceCall() throws DummyWebServiceException {
             return "dummy result";
         }
     }
 
-    private class DummyWebServiceException extends RuntimeException {
+    private static class DummyWebServiceException extends RuntimeException {
         public DummyWebServiceException(String message) {
             super(message);
         }

@@ -8,6 +8,7 @@ import org.apache.cxf.jaxws.JaxWsServerFactoryBean;
 import org.apache.cxf.ws.addressing.WSAddressingFeature;
 import org.apache.cxf.ws.security.wss4j.KerberosTokenInterceptor;
 
+@SuppressWarnings("unused")
 public class CXFEndpoint {
 
     public final JaxWsServerFactoryBean factoryBean;

@@ -8,8 +8,8 @@ import lombok.experimental.Accessors;
 @Value
 @Accessors(fluent = true)
 public class JwtTestTokenIssuerConfig {
-    public final String id;
-    public final String issuer;
-    public final String audience;
-    public final String algorithm;
+    public String id;
+    public String issuer;
+    public String audience;
+    public String algorithm;
 }
