@@ -15,8 +15,8 @@ import org.slf4j.LoggerFactory;
 /**
  * Interceptor som sørger for at vi uansett hva som sjker lukker inputstreamen
  * til attachments cxf har skrevet til tempfil, slik at de ikke blir hengenende.
- *
- * Hentet fra http://davekieras.wordpress.com/2013/05/30/apache-cxf-attachment-temp-file-leak/
+ * <p>
+ * Hentet fra <a href="http://davekieras.wordpress.com/2013/05/30/apache-cxf-attachment-temp-file-leak/">...</a>
  */
 public class AttachmentCleanupInterceptor extends AbstractPhaseInterceptor<Message> {
 

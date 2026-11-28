@@ -2,8 +2,9 @@ package no.nav.common.token_client.utils.env;
 
 /**
  * Environment variables that are injected into NAIS applications configured with Azure AD.
- * See: https://doc.nais.io/security/auth/azure-ad/#runtime-variables-credentials
+ * See: <a href="https://doc.nais.io/security/auth/azure-ad/#runtime-variables-credentials">...</a>
  */
+@SuppressWarnings("unused")
 public class AzureAdEnvironmentVariables {
 
     public static final String AZURE_OPENID_CONFIG_TOKEN_ENDPOINT = "AZURE_OPENID_CONFIG_TOKEN_ENDPOINT";

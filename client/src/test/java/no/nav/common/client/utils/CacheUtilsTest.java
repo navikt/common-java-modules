@@ -9,6 +9,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
+@SuppressWarnings("Convert2Lambda")
 public class CacheUtilsTest {
 
     @Test
@@ -16,7 +17,7 @@ public class CacheUtilsTest {
         Cache<String, String> cache = Caffeine.newBuilder().maximumSize(5).build();
 
         // Cannot spy on lambdas
-        Supplier<String> supplier = spy(new Supplier<String>() {
+        Supplier<String> supplier = spy(new Supplier<>() {
             @Override
             public String get() {
                 return "value";
@@ -34,7 +35,7 @@ public class CacheUtilsTest {
         Cache<String, String> cache = Caffeine.newBuilder().maximumSize(5).build();
 
         // Cannot spy on lambdas
-        Supplier<String> supplier = spy(new Supplier<String>() {
+        Supplier<String> supplier = spy(new Supplier<>() {
             @Override
             public String get() {
                 return "value";
@@ -52,7 +53,7 @@ public class CacheUtilsTest {
         Cache<String, String> cache = Caffeine.newBuilder().maximumSize(5).build();
 
         // Cannot spy on lambdas
-        Supplier<String> supplier = spy(new Supplier<String>() {
+        Supplier<String> supplier = spy(new Supplier<>() {
             @Override
             public String get() {
                 return null;

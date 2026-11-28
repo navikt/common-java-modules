@@ -1,7 +1,5 @@
 package no.nav.common.job;
 
-import static java.lang.String.format;
-
 import java.util.concurrent.CompletableFuture;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.common.log.MDCConstants;
@@ -9,6 +7,7 @@ import no.nav.common.utils.IdUtils;
 import no.nav.common.utils.fn.UnsafeRunnable;
 import org.slf4j.MDC;
 
+@SuppressWarnings("unused")
 @Slf4j
 public class JobRunner {
 
@@ -39,7 +38,7 @@ public class JobRunner {
             runnable.run();
             log.info("Job finished. jobName={} jobId={}", jobName, jobId);
         } catch (Exception e) {
-            log.error(format("Job failed. jobName=%s jobId=%s", jobName, jobId), e);
+            log.error("Job failed. jobName={} jobId={}", jobName, jobId, e);
             throw e;
         } finally {
             MDC.remove(MDCConstants.MDC_JOB_ID);

@@ -1,5 +1,6 @@
 package no.nav.common.cxf;
 
+import lombok.Setter;
 import org.apache.cxf.ext.logging.LoggingOutInterceptor;
 import org.apache.cxf.ext.logging.event.LogEvent;
 import org.apache.cxf.ext.logging.event.LogEventSender;
@@ -11,6 +12,8 @@ import org.jsoup.parser.Parser;
 
 public class CXFMaskSAMLTokenLoggingOutInterceptor extends LoggingOutInterceptor {
 
+    @SuppressWarnings("FieldCanBeLocal")
+    @Setter
     private boolean maskerSAMLToken = true;
 
     public CXFMaskSAMLTokenLoggingOutInterceptor() {
@@ -22,10 +25,6 @@ public class CXFMaskSAMLTokenLoggingOutInterceptor extends LoggingOutInterceptor
         super();
         setLimit(limit);
         this.sender = new MaskingSender(new Slf4jVerboseEventSender());
-    }
-
-    public void setMaskerSAMLToken(boolean maskerSAMLToken) {
-        this.maskerSAMLToken = maskerSAMLToken;
     }
 
     /**

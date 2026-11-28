@@ -10,6 +10,7 @@ import org.apache.cxf.transports.http.configuration.HTTPClientPolicy;
 /**
  * Timeoutfeature for å konfigurer timeout på cxf-klient
  */
+@SuppressWarnings("unused")
 public class TimeoutFeature extends AbstractFeature {
 
     public static final int DEFAULT_RECEIVE_TIMEOUT = 10000;
@@ -28,11 +29,10 @@ public class TimeoutFeature extends AbstractFeature {
     @Override
     public void initialize(Client client, Bus bus) {
         Conduit conduit = client.getConduit();
-        if (conduit instanceof HTTPConduit) {
+        if (conduit instanceof HTTPConduit httpConduit) {
             HTTPClientPolicy policy = new HTTPClientPolicy();
             policy.setReceiveTimeout(receiveTimeout);
             policy.setConnectionTimeout(connectionTimeout);
-            HTTPConduit httpConduit = (HTTPConduit) conduit;
             httpConduit.setClient(policy);
         }
         super.initialize(client, bus);

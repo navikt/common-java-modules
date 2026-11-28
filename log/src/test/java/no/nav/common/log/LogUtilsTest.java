@@ -22,12 +22,10 @@ public class LogUtilsTest {
         AtomicReference<String> mdcValueRef = new AtomicReference<>();
         CountDownLatch countDownLatch = new CountDownLatch(1);
 
-        new Thread(() -> {
-                    runWithMDCContext(contextMap, () -> {
-                        mdcValueRef.set(MDC.get("TEST"));
-                        countDownLatch.countDown();
-                    });
-                })
+        new Thread(() -> runWithMDCContext(contextMap, () -> {
+                    mdcValueRef.set(MDC.get("TEST"));
+                    countDownLatch.countDown();
+                }))
                 .start();
 
         countDownLatch.await();
@@ -45,9 +43,7 @@ public class LogUtilsTest {
         CountDownLatch countDownLatch = new CountDownLatch(1);
 
         new Thread(() -> {
-                    runWithMDCContext(contextMap, () -> {
-                        MDC.put("TEST1", "hello1");
-                    });
+                    runWithMDCContext(contextMap, () -> MDC.put("TEST1", "hello1"));
                     mdcValueRef.set(MDC.get("TEST1"));
                     countDownLatch.countDown();
                 })

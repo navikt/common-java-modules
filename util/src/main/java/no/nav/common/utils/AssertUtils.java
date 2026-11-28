@@ -17,6 +17,6 @@ public class AssertUtils {
         if (!bool) {
             throw new IllegalStateException();
         }
-        return bool;
+        return true;
     }
 }

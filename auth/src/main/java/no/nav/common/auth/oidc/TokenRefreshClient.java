@@ -5,16 +5,14 @@ import static no.nav.common.rest.client.RestUtils.parseJsonResponseOrThrow;
 import static no.nav.common.rest.client.RestUtils.toJsonRequestBody;
 
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import no.nav.common.rest.client.RestClient;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 public class TokenRefreshClient {
-
-    private static final Logger log = LoggerFactory.getLogger(TokenRefreshClient.class);
 
     private final OkHttpClient client;
 
@@ -44,7 +42,7 @@ public class TokenRefreshClient {
 
             return parseJsonResponseOrThrow(response, RefreshIdTokenResponse.class).idToken;
         } catch (Exception e) {
-            log.error("Failed to refresh token with URL " + refreshUrl, e);
+            log.error("Failed to refresh token with URL {}", refreshUrl, e);
             throw e;
         }
     }
@@ -52,6 +50,7 @@ public class TokenRefreshClient {
     public static class RefreshIdTokenRequest {
         public String refreshToken;
 
+        @SuppressWarnings("unused")
         public RefreshIdTokenRequest() {}
 
         public RefreshIdTokenRequest(String refreshToken) {
@@ -59,6 +58,7 @@ public class TokenRefreshClient {
         }
     }
 
+    @SuppressWarnings("unused")
     public static class RefreshIdTokenResponse {
         public String idToken;
 

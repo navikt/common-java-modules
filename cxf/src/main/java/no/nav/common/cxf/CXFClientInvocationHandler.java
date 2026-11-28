@@ -38,16 +38,11 @@ class CXFClientInvocationHandler<T> implements InvocationHandler {
     }
 
     private InvocationHandler handler(CXFClient<T> cxfClient) {
-        switch (cxfClient.stsMode) {
-            case NO_STS:
-                return noSts(cxfClient);
-            case SYSTEM_USER:
-                return systemUserSts(cxfClient);
-            case SUBJECT:
-                return subjectSts(cxfClient);
-            default:
-                throw new IllegalStateException();
-        }
+        return switch (cxfClient.stsMode) {
+            case NO_STS -> noSts(cxfClient);
+            case SYSTEM_USER -> systemUserSts(cxfClient);
+            case SUBJECT -> subjectSts(cxfClient);
+        };
     }
 
     private InvocationHandler noSts(CXFClient<T> cxfClient) {
@@ -95,27 +90,13 @@ class CXFClientInvocationHandler<T> implements InvocationHandler {
         HTTPConduit httpConduit = (HTTPConduit) client.getConduit();
         TLSClientParameters tlsClientParameters =
                 ofNullable(httpConduit.getTlsClientParameters()).orElseGet(TLSClientParameters::new);
-        if (Boolean.valueOf(getProperty("disable.ssl.cn.check", "false"))) {
+        if (Boolean.parseBoolean(getProperty("disable.ssl.cn.check", "false"))) {
             tlsClientParameters.setDisableCNCheck(true);
         }
         httpConduit.setTlsClientParameters(tlsClientParameters);
     }
 
-    private static class PortAndClient<T> {
-        private final T port;
-        private final Client client;
+    private record PortAndClient<T>(T port, Client client) {}
 
-        private PortAndClient(T port, Client client) {
-            this.port = port;
-            this.client = client;
-        }
-    }
-
-    private static class SubjectClients<T> {
-        private final PortAndClient<T> oidcClient;
-
-        private SubjectClients(PortAndClient<T> oidcClient) {
-            this.oidcClient = oidcClient;
-        }
-    }
+    private record SubjectClients<T>(PortAndClient<T> oidcClient) {}
 }

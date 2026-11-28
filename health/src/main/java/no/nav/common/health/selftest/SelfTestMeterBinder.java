@@ -6,6 +6,7 @@ import io.micrometer.core.instrument.binder.MeterBinder;
 import java.util.List;
 import org.jspecify.annotations.NonNull;
 
+@SuppressWarnings("unused")
 public class SelfTestMeterBinder implements MeterBinder {
 
     private final SelfTestChecks selfTestChecks;

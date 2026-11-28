@@ -218,7 +218,7 @@ public class PdlAktorOppslagClient implements AktorOppslagClient {
             List<IdenterResponseData> hentIdenterBolk;
 
             private static class IdenterResponseData {
-                @SuppressWarnings("MismatchedQueryAndUpdateOfCollection") // Fylles av Jackson ved deserialisering.
+                // Fylles av Jackson ved deserialisering.
                 List<IdentData> identer;
 
                 private static class IdentData {

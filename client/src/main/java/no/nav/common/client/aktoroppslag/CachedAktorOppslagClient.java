@@ -24,6 +24,7 @@ public class CachedAktorOppslagClient implements AktorOppslagClient {
 
     private final Cache<EksternBrukerId, BrukerIdenter> hentIdenterCache;
 
+    @SuppressWarnings("unused")
     public CachedAktorOppslagClient(
             AktorOppslagClient aktorOppslagClient,
             Cache<AktorId, Fnr> hentFnrCache,

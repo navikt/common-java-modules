@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Optional;
 
+@SuppressWarnings("unused")
 public class HealthCheckServlet extends HttpServlet {
 
     private final List<HealthCheck> checks;

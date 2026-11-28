@@ -10,6 +10,7 @@ import lombok.NonNull;
 /**
  * Represents a CEF (Common Event Format) message.
  */
+@SuppressWarnings("ClassCanBeRecord")
 @Data
 public class CefMessage {
     private final int version; // Version

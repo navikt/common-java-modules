@@ -20,6 +20,7 @@ public class SetHeaderFilter implements Filter {
         this.createHeaders = (req, resp) -> headers;
     }
 
+    @SuppressWarnings("unused")
     public SetHeaderFilter(BiFunction<HttpServletRequest, HttpServletResponse, Map<String, String>> createHeaders) {
         this.createHeaders = createHeaders;
     }
@@ -37,7 +38,4 @@ public class SetHeaderFilter implements Filter {
 
     @Override
     public void init(FilterConfig filterConfig) {}
-
-    @Override
-    public void destroy() {}
 }

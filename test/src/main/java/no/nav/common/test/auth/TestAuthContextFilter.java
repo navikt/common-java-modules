@@ -12,6 +12,7 @@ import no.nav.common.auth.context.UserRole;
 /**
  * Brukes for å legge til AuthContext når man kjører lokalt
  */
+@SuppressWarnings("unused")
 public class TestAuthContextFilter implements Filter {
 
     private final AuthContext authContext;
@@ -32,7 +33,4 @@ public class TestAuthContextFilter implements Filter {
 
     @Override
     public void init(FilterConfig filterConfig) {}
-
-    @Override
-    public void destroy() {}
 }

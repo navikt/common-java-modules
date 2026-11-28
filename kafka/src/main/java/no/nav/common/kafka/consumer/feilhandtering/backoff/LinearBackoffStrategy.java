@@ -7,7 +7,7 @@ import no.nav.common.utils.MathUtils;
 /**
  * Linear backoff strategy. Returns a duration between "minBackoffSeconds" and "maxBackoffSeconds" based on how many previous retries
  * the record has.
- *
+ * <p>
  * Ex: minBackoffSeconds=0, maxBackoffSeconds=100, maxBackoffAfterRetries=5
  *  previous retries for record 0 = backoff time 0s
  *  previous retries for record 1 = backoff time 20s

@@ -15,9 +15,11 @@ import java.net.URI;
 import java.text.ParseException;
 import java.util.HashMap;
 import java.util.List;
+import lombok.Getter;
 import no.nav.common.auth.oidc.discovery.OidcDiscoveryConfiguration;
 import no.nav.common.auth.oidc.discovery.OidcDiscoveryConfigurationClient;
 
+@SuppressWarnings("unused")
 public class OidcTokenValidator {
 
     private static final JWSAlgorithm JWS_ALGORITHM = JWSAlgorithm.RS256;
@@ -25,6 +27,7 @@ public class OidcTokenValidator {
     // Mapping between clientId and validator
     private final HashMap<String, IDTokenValidator> validators;
 
+    @Getter
     private final String issuer;
 
     public OidcTokenValidator(String oidcDiscoveryUrl, List<String> clientIds) {
@@ -34,8 +37,7 @@ public class OidcTokenValidator {
         issuer = config.issuer;
         validators = new HashMap<>();
 
-        clientIds.forEach(
-                (id) -> validators.put(id, createValidator(config.issuer, config.jwksUri, JWS_ALGORITHM, id)));
+        clientIds.forEach((id) -> validators.put(id, createValidator(config.issuer, config.jwksUri, id)));
     }
 
     public IDTokenClaimsSet validate(JWT idToken) throws BadJOSEException, JOSEException, ParseException {
@@ -50,7 +52,7 @@ public class OidcTokenValidator {
         if (tokenAudiences.size() > 1) {
             clientId = claims.getStringClaim("azp");
         } else {
-            clientId = tokenAudiences.get(0);
+            clientId = tokenAudiences.getFirst();
         }
 
         IDTokenValidator validator = validators.get(clientId);
@@ -66,17 +68,12 @@ public class OidcTokenValidator {
         return validate(JWTParser.parse(token));
     }
 
-    public String getIssuer() {
-        return issuer;
-    }
-
-    private IDTokenValidator createValidator(
-            String issuerUrl, String jwksUrl, JWSAlgorithm algorithm, String clientId) {
+    private IDTokenValidator createValidator(String issuerUrl, String jwksUrl, String clientId) {
         Issuer issuer = new Issuer(issuerUrl);
         ClientID clientID = new ClientID(clientId);
         try {
             return new IDTokenValidator(
-                    issuer, clientID, algorithm, URI.create(jwksUrl).toURL());
+                    issuer, clientID, JWS_ALGORITHM, URI.create(jwksUrl).toURL());
         } catch (MalformedURLException e) {
             throw new IllegalArgumentException("Invalid jwks URL " + jwksUrl);
         }

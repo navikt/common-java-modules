@@ -26,6 +26,7 @@ public class CaffeineTokenCache implements TokenCache {
                 .build();
     }
 
+    @SuppressWarnings("unused")
     public CaffeineTokenCache(long expireBeforeRefreshMs, Cache<String, JWT> tokenCache) {
         this.expireBeforeRefreshMs = expireBeforeRefreshMs;
         this.tokenCache = tokenCache;

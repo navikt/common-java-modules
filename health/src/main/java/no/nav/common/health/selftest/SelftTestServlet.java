@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import no.nav.common.utils.EnvironmentUtils;
 
+@SuppressWarnings("unused")
 public class SelftTestServlet extends HttpServlet {
 
     private final List<SelfTestCheck> checks;

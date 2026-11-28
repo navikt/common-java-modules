@@ -9,24 +9,21 @@ import javax.security.auth.callback.UnsupportedCallbackException;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import lombok.extern.slf4j.Slf4j;
 import no.nav.common.auth.context.AuthContextHolderThreadLocal;
 import org.apache.cxf.ws.security.trust.delegation.DelegationCallback;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
+@Slf4j
 public class OnBehalfOfWithOidcCallbackHandler implements CallbackHandler {
-
-    private static final Logger logger = LoggerFactory.getLogger(OnBehalfOfWithOidcCallbackHandler.class);
 
     @Override
     public void handle(Callback[] callbacks) throws IOException, UnsupportedCallbackException {
         for (Callback callback : callbacks) {
-            if (callback instanceof DelegationCallback) {
-                DelegationCallback delegationCallback = (DelegationCallback) callback;
+            if (callback instanceof DelegationCallback delegationCallback) {
                 delegationCallback.setToken(lagOnBehalfOfElement());
             } else {
                 throw new UnsupportedCallbackException(callback);
@@ -42,14 +39,15 @@ public class OnBehalfOfWithOidcCallbackHandler implements CallbackHandler {
         Document document;
 
         try {
+            //noinspection HttpUrlsUsage
             factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
             builder = factory.newDocumentBuilder();
             document = builder.parse(new InputSource(new StringReader(getOnBehalfOfString())));
         } catch (ParserConfigurationException e) {
-            logger.error("Exception while getting builder, aborting", e);
+            log.error("Exception while getting builder, aborting", e);
             throw new RuntimeException(e);
         } catch (SAXException e) {
-            logger.error("Exception while getting OnBehalfOf element, aborting", e);
+            log.error("Exception while getting OnBehalfOf element, aborting", e);
             throw new RuntimeException(e);
         }
 
@@ -59,6 +57,7 @@ public class OnBehalfOfWithOidcCallbackHandler implements CallbackHandler {
     private static String getOnBehalfOfString() {
         String idToken = AuthContextHolderThreadLocal.instance().requireIdTokenString();
         String base64Token = Base64.getEncoder().encodeToString(idToken.getBytes());
+        //noinspection HttpUrlsUsage
         return "<wsse:BinarySecurityToken"
                 + " EncodingType=\"http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-soap-message-security-1.0#Base64Binary\""
                 + " ValueType=\"urn:ietf:params:oauth:token-type:jwt\""

@@ -1,7 +1,9 @@
 package no.nav.common.client.utils.graphql;
 
 import java.util.List;
+import lombok.Getter;
 
+@Getter
 public class GraphqlErrorException extends RuntimeException {
 
     private final List<GraphqlError> errors;
@@ -13,9 +15,5 @@ public class GraphqlErrorException extends RuntimeException {
 
     public GraphqlErrorException(List<GraphqlError> errors) {
         this("Graphql response contains errors", errors);
-    }
-
-    public List<GraphqlError> getErrors() {
-        return errors;
     }
 }

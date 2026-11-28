@@ -25,7 +25,6 @@ internal fun Project.configureIdentity() {
 }
 
 /** Konfigurerer rotprosjektets oppgaver. */
-@Suppress("unused")
 class CommonRootPlugin : Plugin<Project> {
     /** Registrerer rotprosjektets egne oppgaver uten å konfigurere modulene. */
     override fun apply(project: Project): Unit = with(project) {

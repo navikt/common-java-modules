@@ -22,6 +22,7 @@ public class AuthTestUtils {
         return new AuthContext(role, new PlainJWT(claimsSet));
     }
 
+    @SuppressWarnings("unused")
     public static AuthContext createAuthContext(UserRole role, Map<String, Object> claims) {
         if (claims.get("sub") == null) {
             throw new IllegalArgumentException("The claim 'sub' is missing");

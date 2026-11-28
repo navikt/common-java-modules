@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.stream.Collectors;
 import org.jose4j.jwk.JsonWebKeySet;
 
+@SuppressWarnings("unused")
 public class JwtTestTokenUtil {
 
     public static JwtTestTokenIssuer testTokenIssuer(JwtTestTokenIssuerConfig config) {

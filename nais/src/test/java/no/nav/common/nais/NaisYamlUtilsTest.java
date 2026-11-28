@@ -69,12 +69,12 @@ public class NaisYamlUtilsTest {
         assertThat(config.spec.vault.enabled).isEqualTo(false);
         assertThat(config.spec.vault.sidecar).isEqualTo(false);
         assertThat(config.spec.vault.paths).hasSize(1);
-        assertThat(config.spec.vault.paths.get(0).kvPath).isEqualTo("/kv/preprod/fss/application/namespace");
-        assertThat(config.spec.vault.paths.get(0).mountPath).isEqualTo("/var/run/secrets/nais.io/vault");
+        assertThat(config.spec.vault.paths.getFirst().kvPath).isEqualTo("/kv/preprod/fss/application/namespace");
+        assertThat(config.spec.vault.paths.getFirst().mountPath).isEqualTo("/var/run/secrets/nais.io/vault");
 
         assertThat(config.spec.filesFrom).hasSize(1);
-        assertThat(config.spec.filesFrom.get(0).configmap).isEqualTo("example_files_configmap");
-        assertThat(config.spec.filesFrom.get(0).mountPath).isEqualTo("/var/run/configmaps");
+        assertThat(config.spec.filesFrom.getFirst().configmap).isEqualTo("example_files_configmap");
+        assertThat(config.spec.filesFrom.getFirst().mountPath).isEqualTo("/var/run/configmaps");
 
         assertThat(config.spec.env).hasSize(2);
         assertThat(config.spec.env.get(0).name).isEqualTo("MY_CUSTOM_VAR");
@@ -125,6 +125,7 @@ public class NaisYamlUtilsTest {
     public void getTemplatedConfig_interpoleates_all_values() {
         String namespace = "q0";
         String image = "no.nav.testimage";
+        @SuppressWarnings("HttpUrlsUsage")
         List<String> ingresses = asList("http://url.nav.no", "https://url.nav.no");
         Map<String, String> env = new HashMap<>();
         env.put("envprops1", "envvalue1");

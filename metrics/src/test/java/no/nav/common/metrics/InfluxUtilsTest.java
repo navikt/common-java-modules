@@ -96,7 +96,7 @@ public class InfluxUtilsTest {
         DEF
     }
 
-    private class TestObject {
+    private static class TestObject {
 
         @Override
         public String toString() {

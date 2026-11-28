@@ -3,6 +3,7 @@ package no.nav.common.audit_log.cef;
 /**
  * Common extension fields for CEF messages
  */
+@SuppressWarnings("unused")
 public class CefMessageExtensionFields {
 
     /**

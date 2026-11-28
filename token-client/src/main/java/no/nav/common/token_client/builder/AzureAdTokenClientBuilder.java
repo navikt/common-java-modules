@@ -9,6 +9,7 @@ import no.nav.common.token_client.cache.TokenCache;
 import no.nav.common.token_client.client.AzureAdMachineToMachineTokenClient;
 import no.nav.common.token_client.client.AzureAdOnBehalfOfTokenClient;
 
+@SuppressWarnings("unused")
 public class AzureAdTokenClientBuilder {
 
     private String clientId;

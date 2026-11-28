@@ -9,11 +9,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import no.nav.common.utils.NaisUtils;
 import no.nav.common.yaml.YamlUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@SuppressWarnings("unused")
+@Slf4j
 public class NaisYamlUtils {
     public static class NaiseratorSpec {
         public String apiVersion;
@@ -121,8 +122,6 @@ public class NaisYamlUtils {
         }
     }
 
-    private static final Logger LOG = LoggerFactory.getLogger(NaisYamlUtils.class);
-
     public static NaiseratorSpec getConfig(String path) {
         String content = NaisUtils.getFileContent(path);
         return YamlUtils.fromYaml(content, NaiseratorSpec.class);
@@ -149,10 +148,10 @@ public class NaisYamlUtils {
             String value = property.value;
 
             if (target.containsKey(property.name)) {
-                LOG.warn("Old value '{}' is replaced with", target.getProperty(name));
-                LOG.warn("{} = {}", name, value);
+                log.warn("Old value '{}' is replaced with", target.getProperty(name));
+                log.warn("{} = {}", name, value);
             } else {
-                LOG.info("Setting {} = '{}'", name, value);
+                log.info("Setting {} = '{}'", name, value);
             }
 
             target.setProperty(property.name, property.value);

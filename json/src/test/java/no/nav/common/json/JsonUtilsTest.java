@@ -1,7 +1,7 @@
 package no.nav.common.json;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.time.temporal.ChronoUnit.MILLIS;
-import static java.util.Arrays.asList;
 import static no.nav.common.json.DateModule.DEFAULT_ZONE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 import lombok.Data;
 import lombok.experimental.Accessors;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import tools.jackson.core.type.TypeReference;
@@ -31,22 +30,22 @@ public class JsonUtilsTest {
     class toJson {
         @Test
         public void nullverdi() {
-            Assertions.assertThat(JsonUtils.toJson(null)).isNull();
+            assertThat(JsonUtils.toJson(null)).isNull();
         }
 
         @Test
         public void empty() {
-            Assertions.assertThat(JsonUtils.toJson("")).isEqualTo("\"\"");
+            assertThat(JsonUtils.toJson("")).isEqualTo("\"\"");
         }
 
         @Test
         public void string() {
-            Assertions.assertThat(JsonUtils.toJson("a string")).isEqualTo("\"a string\"");
+            assertThat(JsonUtils.toJson("a string")).isEqualTo("\"a string\"");
         }
 
         @Test
         public void object() {
-            Assertions.assertThat(JsonUtils.toJson(new TestObject())).isEqualTo(TEST_OBJECT_JSON);
+            assertThat(JsonUtils.toJson(new TestObject())).isEqualTo(TEST_OBJECT_JSON);
         }
 
         @Test
@@ -60,14 +59,12 @@ public class JsonUtilsTest {
 
         @Test
         public void objekt() {
-            Assertions.assertThat(JsonUtils.fromJson(TEST_OBJECT_JSON, TestObject.class))
-                    .isEqualTo(new TestObject());
+            assertThat(JsonUtils.fromJson(TEST_OBJECT_JSON, TestObject.class)).isEqualTo(new TestObject());
         }
 
         @Test
         public void inputstream() {
-            Assertions.assertThat(
-                            JsonUtils.fromJson(new ByteArrayInputStream(TEST_OBJECT_JSON.getBytes()), TestObject.class))
+            assertThat(JsonUtils.fromJson(new ByteArrayInputStream(TEST_OBJECT_JSON.getBytes(UTF_8)), TestObject.class))
                     .isEqualTo(new TestObject());
         }
 
@@ -154,7 +151,7 @@ public class JsonUtilsTest {
                     .plus(838, MILLIS)
                     .toInstant());
             assertThat(testDate.dato).isEqualTo(expectedDate);
-            Assertions.assertThat(JsonUtils.toJson(testDate)).isEqualTo(json);
+            assertThat(JsonUtils.toJson(testDate)).isEqualTo(json);
         }
     }
 
@@ -163,24 +160,21 @@ public class JsonUtilsTest {
 
         @Test
         public void arrayOfPrimitives() {
-            Assertions.assertThat(JsonUtils.fromJsonArray("[1,2,3]", Integer.class))
-                    .isEqualTo(asList(1, 2, 3));
-            Assertions.assertThat(
-                            JsonUtils.fromJsonArray(new ByteArrayInputStream("[1,2,3]".getBytes()), Integer.class))
-                    .isEqualTo(asList(1, 2, 3));
+            assertThat(JsonUtils.fromJsonArray("[1,2,3]", Integer.class)).isEqualTo(List.of(1, 2, 3));
+            assertThat(JsonUtils.fromJsonArray(new ByteArrayInputStream("[1,2,3]".getBytes(UTF_8)), Integer.class))
+                    .isEqualTo(List.of(1, 2, 3));
         }
 
         @Test
         public void arrayOfObjects() {
-            Assertions.assertThat(
-                            JsonUtils.fromJsonArray("[{\"aString\":\"a\"},{\"aString\":\"b\"}]", TestObject.class))
-                    .isEqualTo(asList(new TestObject().setAString("a"), new TestObject().setAString("b")));
+            assertThat(JsonUtils.fromJsonArray("[{\"aString\":\"a\"},{\"aString\":\"b\"}]", TestObject.class))
+                    .isEqualTo(List.of(new TestObject().setAString("a"), new TestObject().setAString("b")));
         }
 
         @Test
         public void arrayOfArray() {
-            Assertions.assertThat(JsonUtils.fromJsonArray("[[1,2],[3,4],[5,6]]", List.class))
-                    .isEqualTo(asList(asList(1, 2), asList(3, 4), asList(5, 6)));
+            assertThat(JsonUtils.fromJsonArray("[[1,2],[3,4],[5,6]]", List.class))
+                    .isEqualTo(List.of(List.of(1, 2), List.of(3, 4), List.of(5, 6)));
         }
     }
 
@@ -197,28 +191,33 @@ public class JsonUtilsTest {
         DEF
     }
 
+    @SuppressWarnings("unused")
     private static class CircularObject {
-        private CircularObject object = this;
+        private final CircularObject object = this;
     }
 
+    @SuppressWarnings("unused")
     private static class TestDate {
         private Date dato;
 
         public TestDate() {}
     }
 
+    @SuppressWarnings("unused")
     private static class TestLocalDate {
         private LocalDate dato;
 
         public TestLocalDate() {}
     }
 
+    @SuppressWarnings("unused")
     private static class TestLocalDateTime {
         private LocalDateTime dato;
 
         public TestLocalDateTime() {}
     }
 
+    @SuppressWarnings("unused")
     private static class TestZonedDateTime {
         private ZonedDateTime dato;
 

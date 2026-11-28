@@ -23,10 +23,11 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Retrieves system user tokens from NAIS Security Token Service
- * https://github.com/navikt/security-token-service
+ * <a href="https://github.com/navikt/security-token-service">...</a>
  */
 public class NaisSystemUserTokenProvider implements SystemUserTokenProvider {
 
+    @SuppressWarnings("LoggerInitializedWithForeignClass")
     private static final Logger log = LoggerFactory.getLogger(OidcDiscoveryConfigurationClient.class);
 
     private final OkHttpClient client;
@@ -89,7 +90,7 @@ public class NaisSystemUserTokenProvider implements SystemUserTokenProvider {
                     parseJsonResponseOrThrow(response, ClientCredentialsResponse.class);
             return JWTParser.parse(credentialsResponse.accessToken);
         } catch (Exception e) {
-            log.error("Failed to fetch system user token from " + targetUrl, e);
+            log.error("Failed to fetch system user token from {}", targetUrl, e);
             throw e;
         }
     }

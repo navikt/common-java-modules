@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 import no.nav.common.health.HealthCheckResult;
 import no.nav.common.health.HealthCheckUtils;
 
+@SuppressWarnings("unused")
 public class SelfTestUtils {
 
     public static List<SelftTestCheckResult> checkAll(List<SelfTestCheck> checks) {
@@ -46,7 +47,7 @@ public class SelfTestUtils {
 
     public static SelfTestStatus aggregateStatus(List<SelftTestCheckResult> checkResults) {
         List<SelfTestStatus> statuses =
-                checkResults.stream().map(SelfTestUtils::toStatus).collect(Collectors.toList());
+                checkResults.stream().map(SelfTestUtils::toStatus).toList();
 
         boolean hasError = statuses.stream().anyMatch(s -> s == SelfTestStatus.ERROR);
         boolean hasWarning = statuses.stream().anyMatch(s -> s == SelfTestStatus.WARNING);

@@ -4,16 +4,17 @@ import io.getunleash.UnleashContext;
 import io.getunleash.strategy.Strategy;
 import java.util.Map;
 import no.nav.common.utils.EnvironmentUtils;
+import org.jetbrains.annotations.NotNull;
 
 public class ByClusterStrategy implements Strategy {
 
     @Override
-    public String getName() {
+    public @NotNull String getName() {
         return "byCluster";
     }
 
     @Override
-    public boolean isEnabled(Map<String, String> map, UnleashContext unleashContext) {
+    public boolean isEnabled(@NotNull Map<String, String> map, @NotNull UnleashContext unleashContext) {
         return ToggleChecker.isToggleEnabled("cluster", map, ByClusterStrategy::isCluster);
     }
 

@@ -27,9 +27,13 @@ public class SelftestHtmlGeneratorTest {
         String selftestHtml = SelftestHtmlGenerator.generate(checkResults, "test", LocalDateTime.MIN);
         String cleanedSelfTestHtml = cleanHtml(selftestHtml).replaceAll("\\dms", "Xms");
 
-        String expectedSelftestHtml = new String(
-                this.getClass().getResourceAsStream("/expected-selftest.html").readAllBytes());
-        String cleanedExpectedSelftestHtml = cleanHtml(expectedSelftestHtml);
+        String expectedSelfTestHtml;
+
+        try (var inputStream = this.getClass().getResourceAsStream("/expected-selftest.html")) {
+            expectedSelfTestHtml = new String(inputStream.readAllBytes());
+        }
+
+        String cleanedExpectedSelftestHtml = cleanHtml(expectedSelfTestHtml);
 
         assertEquals(cleanedExpectedSelftestHtml, cleanedSelfTestHtml);
     }

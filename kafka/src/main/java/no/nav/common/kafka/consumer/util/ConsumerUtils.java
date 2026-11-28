@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import no.nav.common.kafka.consumer.ConsumeStatus;
 import no.nav.common.kafka.consumer.TopicConsumer;
 import no.nav.common.kafka.consumer.feilhandtering.StoredConsumerRecord;
@@ -18,14 +19,11 @@ import org.apache.kafka.common.record.TimestampType;
 import org.apache.kafka.common.serialization.ByteArraySerializer;
 import org.apache.kafka.common.serialization.Deserializer;
 import org.apache.kafka.common.serialization.Serializer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 public class ConsumerUtils {
 
     private static final Serializer<byte[]> BYTE_ARRAY_SERIALIZER = new ByteArraySerializer();
-
-    private static final Logger log = LoggerFactory.getLogger(ConsumerUtils.class);
 
     public static StoredConsumerRecord mapToStoredRecord(ConsumerRecord<byte[], byte[]> record) {
         return mapToStoredRecord(record, BYTE_ARRAY_SERIALIZER, BYTE_ARRAY_SERIALIZER);
@@ -139,6 +137,7 @@ public class ConsumerUtils {
      * @param <V>      topic value
      * @return ConsumeStatus.OK
      */
+    @SuppressWarnings("unused")
     public static <K, V> ConsumeStatus consume(Consumer<ConsumerRecord<K, V>> consumer, ConsumerRecord<K, V> record) {
         consumer.accept(record);
         return ConsumeStatus.OK;

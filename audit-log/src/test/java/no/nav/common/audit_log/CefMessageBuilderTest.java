@@ -91,8 +91,8 @@ public class CefMessageBuilderTest {
 
     @Test
     public void should_throw_if_missing_data() {
-        assertThrows(NullPointerException.class, () -> {
-            CefMessage.builder().applicationName("my-application").build();
-        });
+        assertThrows(
+                NullPointerException.class,
+                () -> CefMessage.builder().applicationName("my-application").build());
     }
 }

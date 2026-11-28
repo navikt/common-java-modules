@@ -16,6 +16,7 @@ public class CachedNomClient implements NomClient {
 
     private final Cache<NavIdent, VeilederNavn> veilederNavnCache;
 
+    @SuppressWarnings("unused")
     public CachedNomClient(NomClient nomClient, Cache<NavIdent, VeilederNavn> veilederNavnCache) {
         this.nomClient = nomClient;
         this.veilederNavnCache = veilederNavnCache;

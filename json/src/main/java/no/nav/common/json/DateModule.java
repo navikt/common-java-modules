@@ -28,22 +28,18 @@ import tools.jackson.databind.ser.std.StdScalarSerializer;
 public class DateModule {
 
     public static final ZoneId DEFAULT_ZONE = ZoneId.of("Europe/Paris");
-    private static final List<BaseProvider> providers = List.of(
+    private static final List<BaseProvider<?>> providers = List.of(
             new LocalDateProvider(), new LocalDateTimeProvider(), new ZonedDateTimeProvider(), new DateProvider());
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
     public static JacksonModule module() {
         SimpleModule module = new SimpleModule();
-        providers.forEach((v) -> {
-            module.addSerializer(v.serializer);
-            module.addDeserializer(v.targetClass, v.deSerializer);
-        });
+        providers.forEach(provider -> provider.register(module));
         return module;
     }
 
     private abstract static class BaseProvider<T> {
 
-        private final Class targetClass;
+        private final Class<T> targetClass;
         private final ValueSerializer<T> serializer;
         private final ValueDeserializer<T> deSerializer;
 
@@ -54,19 +50,24 @@ public class DateModule {
         public BaseProvider(Class<T> targetClass) {
             this.targetClass = targetClass;
 
-            this.serializer = new StdScalarSerializer<T>(targetClass) {
+            this.serializer = new StdScalarSerializer<>(targetClass) {
                 @Override
                 public void serialize(T value, JsonGenerator jgen, SerializationContext provider) {
                     jgen.writeString(BaseProvider.this.toString(value));
                 }
             };
 
-            this.deSerializer = new StdScalarDeserializer<T>(targetClass) {
+            this.deSerializer = new StdScalarDeserializer<>(targetClass) {
                 @Override
                 public T deserialize(JsonParser p, DeserializationContext ctxt) {
                     return of(p.getString()).map(BaseProvider.this::fromString).orElse(null);
                 }
             };
+        }
+
+        private void register(SimpleModule module) {
+            module.addSerializer(serializer);
+            module.addDeserializer(targetClass, deSerializer);
         }
 
         public T fromString(String value) {

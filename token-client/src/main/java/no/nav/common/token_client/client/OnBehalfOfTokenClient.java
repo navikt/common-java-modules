@@ -4,7 +4,7 @@ package no.nav.common.token_client.client;
  * A token client which performs the on-behalf-of (token exchange) OAuth 2.0 flow.
  * {@code OnBehalfOfTokenClient} is used to create tokens for communication between machines (applications) where the
  * user's context must be preserved.
- * See: https://datatracker.ietf.org/doc/html/rfc8693
+ * See: <a href="https://datatracker.ietf.org/doc/html/rfc8693">...</a>
  */
 public interface OnBehalfOfTokenClient {
 

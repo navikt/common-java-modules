@@ -14,6 +14,7 @@ public interface UnsafeSupplier<T> extends Supplier<T> {
 
     T unsafeGet() throws Throwable;
 
+    @SuppressWarnings("unused")
     static UnsafeSupplier<Void> toVoid(UnsafeRunnable unsafeRunnable) {
         return () -> {
             unsafeRunnable.run();

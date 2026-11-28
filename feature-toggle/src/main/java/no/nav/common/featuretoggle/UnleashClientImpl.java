@@ -16,7 +16,9 @@ import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.common.health.HealthCheck;
 import no.nav.common.health.HealthCheckResult;
+import org.jetbrains.annotations.NotNull;
 
+@SuppressWarnings("unused")
 @Slf4j
 public class UnleashClientImpl implements HealthCheck, UnleashSubscriber, UnleashClient {
 
@@ -65,7 +67,7 @@ public class UnleashClientImpl implements HealthCheck, UnleashSubscriber, Unleas
     }
 
     @Override
-    public void onError(UnleashException unleashException) {
+    public void onError(@NotNull UnleashException unleashException) {
         log.warn(unleashException.getMessage(), unleashException);
     }
 
