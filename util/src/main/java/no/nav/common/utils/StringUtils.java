@@ -3,10 +3,11 @@ package no.nav.common.utils;
 import java.util.Objects;
 import java.util.Optional;
 
+@SuppressWarnings("unused")
 public class StringUtils {
 
     public static boolean notNullOrEmpty(String string) {
-        return string != null && string.trim().length() > 0;
+        return string != null && !string.trim().isEmpty();
     }
 
     public static boolean isEqualIgnoreCase(String a, String b) {
@@ -14,6 +15,8 @@ public class StringUtils {
             return Objects.equals(a, b);
         }
 
+        // Beholder tidligere locale- og Unicode-semantikk for bakoverkompatibilitet.
+        //noinspection StringOperationCanBeSimplified
         return a.toLowerCase().equals(b.toLowerCase());
     }
 
@@ -40,9 +43,11 @@ public class StringUtils {
         if (string == null) {
             return "";
         }
+        //noinspection MathClampMigration
         return string.substring(Math.max(0, Math.min(fromIndex, string.length())));
     }
 
+    @SuppressWarnings("MathClampMigration")
     public static String substring(String string, int fromIndex, int toIndex) {
         if (string == null) {
             return "";

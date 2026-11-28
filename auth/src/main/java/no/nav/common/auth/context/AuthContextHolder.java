@@ -18,8 +18,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Holds the authentication context such as the role and ID token of a logged in user
+ * Holds the authentication context such as the role and ID token of a logged-in user
  */
+@SuppressWarnings("unused")
 public interface AuthContextHolder {
 
     final class InternalLogger {
@@ -28,6 +29,7 @@ public interface AuthContextHolder {
 
     void withContext(AuthContext authContext, UnsafeRunnable runnable);
 
+    @SuppressWarnings("UnusedReturnValue")
     <T> T withContext(AuthContext authContext, UnsafeSupplier<T> supplier);
 
     @SuppressWarnings("unused")
@@ -100,7 +102,7 @@ public interface AuthContextHolder {
                     boolean erGyldig = IdentUtils.erGydligNavIdent(navIdent.get());
 
                     if (!erGyldig) {
-                        InternalLogger.log.error("NAV ident er ugyldig: " + navIdent);
+                        InternalLogger.log.error("NAV ident er ugyldig: {}", navIdent);
                     }
 
                     return erGyldig;
@@ -126,7 +128,7 @@ public interface AuthContextHolder {
         try {
             return ofNullable(claims.getStringClaim(claimName));
         } catch (Exception e) {
-            InternalLogger.log.warn(claimName + " was not a string");
+            InternalLogger.log.warn("{} was not a string", claimName);
             return empty();
         }
     }

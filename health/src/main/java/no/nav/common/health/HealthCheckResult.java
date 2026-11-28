@@ -1,20 +1,20 @@
 package no.nav.common.health;
 
 import java.util.Optional;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
+@SuppressWarnings("unused")
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class HealthCheckResult {
 
+    @Getter
     private final boolean isHealthy;
 
     private final String errorMessage;
 
     private final Throwable error;
-
-    private HealthCheckResult(boolean isHealthy, String errorMessage, Throwable error) {
-        this.isHealthy = isHealthy;
-        this.errorMessage = errorMessage;
-        this.error = error;
-    }
 
     public static HealthCheckResult unhealthy(String errorMessage, Throwable error) {
         return new HealthCheckResult(false, errorMessage, error);
@@ -30,10 +30,6 @@ public class HealthCheckResult {
 
     public static HealthCheckResult healthy() {
         return new HealthCheckResult(true, null, null);
-    }
-
-    public boolean isHealthy() {
-        return isHealthy;
     }
 
     public boolean isUnhealthy() {

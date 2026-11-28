@@ -6,6 +6,7 @@ import no.nav.common.audit_log.cef.CefMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@SuppressWarnings("unused")
 public class AuditLoggerImpl implements AuditLogger {
 
     private final Logger log;

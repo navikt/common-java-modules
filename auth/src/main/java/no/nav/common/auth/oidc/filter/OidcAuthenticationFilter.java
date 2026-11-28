@@ -23,17 +23,16 @@ import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
 import no.nav.common.auth.context.AuthContext;
 import no.nav.common.auth.context.AuthContextHolderThreadLocal;
 import no.nav.common.auth.context.UserRole;
 import no.nav.common.auth.oidc.TokenRefreshClient;
 import no.nav.common.auth.oidc.UserRoleNullException;
 import no.nav.common.auth.utils.CookieUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 public class OidcAuthenticationFilter implements Filter {
-    private static final Logger logger = LoggerFactory.getLogger(OidcAuthenticationFilter.class);
 
     // Check if the token is about to expire within the next 5 minutes
     private static final long CHECK_EXPIRES_WITHIN = 1000 * 60 * 5;
@@ -91,12 +90,12 @@ public class OidcAuthenticationFilter implements Filter {
                     return;
                 } catch (ParseException | JOSEException | BadJOSEException exception) {
                     if (exception == BadJWTExceptions.EXPIRED_EXCEPTION) {
-                        logger.info("Token validation failed", exception);
+                        log.info("Token validation failed", exception);
                     } else {
-                        logger.error("Token validation failed", exception);
+                        log.error("Token validation failed", exception);
                     }
                 } catch (UserRoleNullException e) {
-                    logger.error("User roll is null");
+                    log.error("User roll is null");
                 }
             }
         }
@@ -136,7 +135,7 @@ public class OidcAuthenticationFilter implements Filter {
                     return Optional.of(tokenRefreshClient.refreshIdToken(
                             authenticator.config.refreshUrl, maybeRefreshToken.get()));
                 } catch (Exception e) {
-                    logger.error("Unable to refresh id token", e);
+                    log.error("Unable to refresh id token", e);
                     return Optional.empty();
                 }
             }
@@ -144,7 +143,4 @@ public class OidcAuthenticationFilter implements Filter {
 
         return Optional.empty();
     }
-
-    @Override
-    public void destroy() {}
 }

@@ -33,19 +33,20 @@ public class KafkaPropertiesBuilder {
         return new ProducerPropertiesBuilder();
     }
 
+    @SuppressWarnings("unused")
     public abstract static class BasePropertiesBuilder<T extends BasePropertiesBuilder<?>> {
 
         final Properties properties = new Properties();
 
         public T withBrokerUrl(String brokerUrl) {
             properties.put(CommonClientConfigs.BOOTSTRAP_SERVERS_CONFIG, brokerUrl);
-            return (T) this;
+            return self();
         }
 
         public T withAivenBrokerUrl() {
             String brokerUrl = getRequiredProperty(KAFKA_BROKERS);
             properties.put(CommonClientConfigs.BOOTSTRAP_SERVERS_CONFIG, brokerUrl);
-            return (T) this;
+            return self();
         }
 
         public T withOnPremAuth(String username, String password) {
@@ -59,7 +60,7 @@ public class KafkaPropertiesBuilder {
                     SaslConfigs.SASL_JAAS_CONFIG,
                     "org.apache.kafka.common.security.plain.PlainLoginModule required username=\""
                             + credentials.username + "\" password=\"" + credentials.password + "\";");
-            return (T) this;
+            return self();
         }
 
         public T withAivenAuth() {
@@ -73,16 +74,21 @@ public class KafkaPropertiesBuilder {
             properties.put(SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG, truststorePath);
             properties.put(SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG, credstorePassword);
 
-            return (T) this;
+            return self();
         }
 
         public T withProp(String key, Object value) {
             properties.put(key, value);
-            return (T) this;
+            return self();
         }
 
         public T withProps(Properties properties) {
             this.properties.putAll(properties);
+            return self();
+        }
+
+        @SuppressWarnings("unchecked")
+        private T self() {
             return (T) this;
         }
 

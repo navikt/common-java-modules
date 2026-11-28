@@ -26,8 +26,8 @@ public class PdlAktorOppslagClientTest {
 
     private static final String TEST_RESOURCE_BASE_PATH = "no/nav/common/client/pdl/aktor_oppslag/";
 
-    PdlClient pdlClient = mock(PdlClient.class);
-    PdlAktorOppslagClient pdlAktorOppslagClient = new PdlAktorOppslagClient(pdlClient);
+    final PdlClient pdlClient = mock(PdlClient.class);
+    final PdlAktorOppslagClient pdlAktorOppslagClient = new PdlAktorOppslagClient(pdlClient);
 
     @Test
     public void hentAktorId__skal_lage_riktig_request_og_hente_aktorid() throws Exception {

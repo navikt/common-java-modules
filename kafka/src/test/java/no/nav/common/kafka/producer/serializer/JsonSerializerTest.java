@@ -1,5 +1,6 @@
 package no.nav.common.kafka.producer.serializer;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -14,16 +15,19 @@ public class JsonSerializerTest {
 
     @Test
     public void should_serialize_json_value() {
-        JsonSerializer<TestData> serializer = new JsonSerializer<>();
-        TestData testData = new TestData("test");
-        assertEquals(
-                new Bytes(JsonUtils.toJson(testData).getBytes()), new Bytes(serializer.serialize("topic", testData)));
+        try (JsonSerializer<TestData> serializer = new JsonSerializer<>()) {
+            TestData testData = new TestData("test");
+            assertEquals(
+                    new Bytes(JsonUtils.toJson(testData).getBytes(UTF_8)),
+                    new Bytes(serializer.serialize("topic", testData)));
+        }
     }
 
     @Test
     public void should_handle_null_value() {
-        JsonSerializer<TestData> serializer = new JsonSerializer<>();
-        assertNull(serializer.serialize("topic", null));
+        try (JsonSerializer<TestData> serializer = new JsonSerializer<>()) {
+            assertNull(serializer.serialize("topic", null));
+        }
     }
 
     @Data

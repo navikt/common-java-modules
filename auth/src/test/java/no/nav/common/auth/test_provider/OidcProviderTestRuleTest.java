@@ -2,6 +2,7 @@ package no.nav.common.auth.test_provider;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.mockito.Mockito.mock;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -9,9 +10,12 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import no.nav.common.json.JsonUtils;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.function.Executable;
 
 public class OidcProviderTestRuleTest {
+    private final ExtensionContext context = mock(ExtensionContext.class);
+
     private static final JwtTestTokenIssuerConfig CONFIG = JwtTestTokenIssuerConfig.builder()
             .id("oidc-rule-test")
             .issuer("oidc-rule-test")
@@ -42,8 +46,8 @@ public class OidcProviderTestRuleTest {
         try (HttpClient client = HttpClient.newHttpClient()) {
             try {
                 // Act
-                first.beforeEach(null);
-                second.beforeEach(null);
+                first.beforeEach(context);
+                second.beforeEach(context);
                 HttpResponse<String> discovery = get(client, first.getDiscoveryUri());
                 HttpResponse<String> jwks = get(client, first.getJwksUri());
                 HttpResponse<String> secondDiscovery = get(client, second.getDiscoveryUri());
@@ -85,8 +89,8 @@ public class OidcProviderTestRuleTest {
                                 .asString())
                         .isNotBlank();
             } finally {
-                second.afterEach(null);
-                first.afterEach(null);
+                second.afterEach(context);
+                first.afterEach(context);
             }
         }
     }
@@ -98,12 +102,12 @@ public class OidcProviderTestRuleTest {
         AssertionError failure = new AssertionError("expected failure");
         String[] runningUri = new String[1];
         Executable evaluation = () -> {
-            rule.beforeEach(null);
+            rule.beforeEach(context);
             try {
                 runningUri[0] = rule.getDiscoveryUri();
                 throw failure;
             } finally {
-                rule.afterEach(null);
+                rule.afterEach(context);
             }
         };
 
@@ -123,11 +127,11 @@ public class OidcProviderTestRuleTest {
         OidcProviderTestRule rule = new OidcProviderTestRule(CONFIG);
         try (HttpClient client = HttpClient.newHttpClient()) {
             try {
-                rule.beforeEach(null);
-                rule.afterEach(null);
+                rule.beforeEach(context);
+                rule.afterEach(context);
 
                 // Act
-                rule.beforeEach(null);
+                rule.beforeEach(context);
                 HttpResponse<String> discovery = get(client, rule.getDiscoveryUri());
 
                 // Assert
@@ -138,7 +142,7 @@ public class OidcProviderTestRuleTest {
                                 .asString())
                         .isEqualTo(rule.getJwksUri());
             } finally {
-                rule.afterEach(null);
+                rule.afterEach(context);
             }
         }
     }

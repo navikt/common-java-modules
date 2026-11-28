@@ -10,12 +10,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class EnvironmentUtils {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(EnvironmentUtils.class);
 
     public static final String NAIS_APP_NAME_PROPERTY_NAME = "NAIS_APP_NAME";
     public static final String NAIS_NAMESPACE_PROPERTY_NAME = "NAIS_NAMESPACE";
@@ -25,7 +23,7 @@ public class EnvironmentUtils {
     public static final List<String> PROD_CLUSTERS = List.of("prod-fss", "prod-sbs", "prod-gcp");
 
     public static void setProperty(String name, String value, Type type) {
-        LOGGER.info("{}={}", name, type.format(value));
+        log.info("{}={}", name, type.format(value));
         System.setProperty(name, value);
     }
 

@@ -4,6 +4,7 @@ import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 import java.util.Map;
 
+@SuppressWarnings("unused")
 public class InfluxClient implements MetricsClient {
 
     private final SensuHandler sensuHandler;

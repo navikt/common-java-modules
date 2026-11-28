@@ -1,17 +1,15 @@
 package no.nav.common.test;
 
-import static java.util.stream.Collectors.toSet;
 import static org.apache.commons.io.IOUtils.closeQuietly;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.HashSet;
 import java.util.Properties;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public final class SystemProperties {
-
-    private static final Logger LOG = LoggerFactory.getLogger(SystemProperties.class);
 
     public static void setTemporaryProperty(String name, String value, Runnable runnable) {
         String originalProperty = System.getProperty(name);
@@ -22,7 +20,7 @@ public final class SystemProperties {
                 System.clearProperty(name);
             }
 
-            LOG.info("{} = {}", name, value);
+            log.info("{} = {}", name, value);
             runnable.run();
         } finally {
             if (originalProperty != null) {
@@ -50,13 +48,13 @@ public final class SystemProperties {
             throw new RuntimeException("Kunne ikke lese properties", e);
         }
         Properties target = System.getProperties();
-        for (String name : props.stringPropertyNames().stream().collect(toSet())) {
+        for (String name : new HashSet<>(props.stringPropertyNames())) {
             String value = props.getProperty(name);
             if (target.containsKey(name)) {
-                LOG.warn("Old value '{}' is replaced with", target.getProperty(name));
-                LOG.warn("{} = {}", name, value);
+                log.warn("Old value '{}' is replaced with", target.getProperty(name));
+                log.warn("{} = {}", name, value);
             } else {
-                LOG.info("Setting {} = '{}'", name, value);
+                log.info("Setting {} = '{}'", name, value);
             }
             target.setProperty(name, value);
         }

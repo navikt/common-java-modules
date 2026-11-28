@@ -13,14 +13,11 @@ public abstract class EksternBrukerId extends Id {
     }
 
     public Type type() {
-        if (this instanceof AktorId) {
-            return Type.AKTOR_ID;
-        } else if (this instanceof Fnr) {
-            return Type.FNR;
-        } else if (this instanceof NorskIdent) {
-            return Type.NORSK_IDENT;
-        }
-
-        throw new IllegalStateException("Ukjent EksternBrukerId.Type");
+        return switch (this) {
+            case AktorId ignored -> Type.AKTOR_ID;
+            case Fnr ignored -> Type.FNR;
+            case NorskIdent ignored -> Type.NORSK_IDENT;
+            default -> throw new IllegalStateException("Ukjent EksternBrukerId.Type");
+        };
     }
 }

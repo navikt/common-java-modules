@@ -16,7 +16,7 @@ public class TokenUtils {
 
     public static Optional<String> getTokenFromHeader(HttpServletRequest request) {
         String headerValue = request.getHeader("Authorization");
-        return headerValue != null && !headerValue.isEmpty() && headerValue.startsWith("Bearer ")
+        return headerValue != null && headerValue.startsWith("Bearer ")
                 ? Optional.of(headerValue.substring("Bearer ".length()))
                 : Optional.empty();
     }

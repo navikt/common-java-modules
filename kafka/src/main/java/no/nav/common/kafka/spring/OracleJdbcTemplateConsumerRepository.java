@@ -72,7 +72,7 @@ public class OracleJdbcTemplateConsumerRepository implements KafkaConsumerReposi
     @SneakyThrows
     @Override
     public void deleteRecords(List<Long> ids) {
-        String sql = format("DELETE FROM %s WHERE %s " + inClause(ids.size()), consumerRecordTable, ID);
+        String sql = format("DELETE FROM %s WHERE %s %s", consumerRecordTable, ID, inClause(ids.size()));
 
         jdbcTemplate.update(sql, ids.toArray());
     }
@@ -111,11 +111,8 @@ public class OracleJdbcTemplateConsumerRepository implements KafkaConsumerReposi
     @Override
     public List<TopicPartition> getTopicPartitions(List<String> topics) {
         String sql = format(
-                "SELECT DISTINCT %s, %s FROM %s WHERE %s " + inClause(topics.size()),
-                TOPIC,
-                PARTITION,
-                consumerRecordTable,
-                TOPIC);
+                "SELECT DISTINCT %s, %s FROM %s WHERE %s %s",
+                TOPIC, PARTITION, consumerRecordTable, TOPIC, inClause(topics.size()));
 
         return jdbcTemplate.query(sql, DatabaseUtils::fetchTopicPartitions, topics.toArray());
     }
@@ -127,15 +124,8 @@ public class OracleJdbcTemplateConsumerRepository implements KafkaConsumerReposi
             return Map.of();
         }
         String sql = format(
-                "SELECT %s, %s, COUNT(*) AS cnt FROM %s " + "WHERE %s " + inClause(topics.size()) + " AND %s > 0 "
-                        + "GROUP BY %s, %s",
-                TOPIC,
-                PARTITION,
-                consumerRecordTable,
-                TOPIC,
-                RETRIES,
-                TOPIC,
-                PARTITION);
+                "SELECT %s, %s, COUNT(*) AS cnt FROM %s WHERE %s %s AND %s > 0 GROUP BY %s, %s",
+                TOPIC, PARTITION, consumerRecordTable, TOPIC, inClause(topics.size()), RETRIES, TOPIC, PARTITION);
 
         return jdbcTemplate.query(
                 sql,

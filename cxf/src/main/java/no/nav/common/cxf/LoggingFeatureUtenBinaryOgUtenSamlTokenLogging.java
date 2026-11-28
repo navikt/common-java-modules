@@ -21,6 +21,7 @@ public class LoggingFeatureUtenBinaryOgUtenSamlTokenLogging extends AbstractFeat
         OUT.addAfter(AttachmentOutInterceptor.class.getName());
     }
 
+    @SuppressWarnings("unused")
     public LoggingFeatureUtenBinaryOgUtenSamlTokenLogging() {}
 
     public LoggingFeatureUtenBinaryOgUtenSamlTokenLogging(boolean maskerSAMLToken) {

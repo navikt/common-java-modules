@@ -13,7 +13,7 @@ import net.javacrumbs.shedlock.core.SimpleLock;
 import no.nav.common.utils.EnvironmentUtils;
 
 /**
- * Leader election implemented with [ShedLock](https://github.com/lukas-krecan/ShedLock).
+ * Leader election implemented with [ShedLock](<a href="https://github.com/lukas-krecan/ShedLock">...</a>).
  * Guarantees that 0 or 1 leader is elected at any give moment.
  */
 @Slf4j

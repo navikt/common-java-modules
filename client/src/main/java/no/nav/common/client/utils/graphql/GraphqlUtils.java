@@ -13,13 +13,13 @@ public class GraphqlUtils {
 
     public static void logWarningIfError(GraphqlResponse<?> response) {
         if (response.getErrors() != null) {
-            log.warn("Graphql response feilet med feilmelding: " + JsonUtils.toJson(response.getErrors()));
+            log.warn("Graphql response feilet med feilmelding: {}", JsonUtils.toJson(response.getErrors()));
         }
     }
 
     public static void throwIfError(GraphqlResponse<?> response) {
         if (response.getErrors() != null) {
-            log.error("Graphql response feilet med feilmelding: " + JsonUtils.toJson(response.getErrors()));
+            log.error("Graphql response feilet med feilmelding: {}", JsonUtils.toJson(response.getErrors()));
             throw new GraphqlErrorException(response.errors);
         }
     }

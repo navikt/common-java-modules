@@ -28,8 +28,7 @@ public class ConsumerIdComplianceFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest request = (HttpServletRequest) servletRequest;
 
-        boolean isMissingConsumerId =
-                getHeader(request, NAV_CONSUMER_ID_HEADER_NAME).isEmpty();
+        boolean isMissingConsumerId = getConsumerId(request).isEmpty();
 
         if (isMissingConsumerId) {
             log.warn("Request is missing consumer id, enforcingCompliance={}", enforceCompliance);
@@ -52,10 +51,7 @@ public class ConsumerIdComplianceFilter implements Filter {
     @Override
     public void init(FilterConfig filterConfig) {}
 
-    @Override
-    public void destroy() {}
-
-    private Optional<String> getHeader(HttpServletRequest request, String headerName) {
-        return Optional.ofNullable(request.getHeader(headerName));
+    private Optional<String> getConsumerId(HttpServletRequest request) {
+        return Optional.ofNullable(request.getHeader(NAV_CONSUMER_ID_HEADER_NAME));
     }
 }

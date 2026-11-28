@@ -8,7 +8,6 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.withType
 
 /** Setter opp Maven-publisering og kompatibilitetsmetadata for prosjektets artifakter. */
-@Suppress("unused")
 class CommonPublishingPlugin : Plugin<Project> {
     /** Registrerer Maven-publisering, POM-konfigurasjon og metadata i JAR-filer. */
     override fun apply(project: Project) {

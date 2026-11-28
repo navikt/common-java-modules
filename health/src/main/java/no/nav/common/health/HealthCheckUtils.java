@@ -8,6 +8,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
+@SuppressWarnings("unused")
 public class HealthCheckUtils {
 
     public static HealthCheckResult pingUrl(String url, OkHttpClient client) {

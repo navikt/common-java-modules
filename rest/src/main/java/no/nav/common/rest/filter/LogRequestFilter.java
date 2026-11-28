@@ -26,6 +26,7 @@ public class LogRequestFilter implements Filter {
 
     public static final String NAV_CONSUMER_ID_HEADER_NAME = "Nav-Consumer-Id";
 
+    @SuppressWarnings("UastIncorrectHttpHeaderInspection")
     public static final String NAV_CALL_ID_HEADER_NAME = "Nav-Call-Id";
 
     private static final String SERVER_HEADER_NAME = "Server";
@@ -56,12 +57,10 @@ public class LogRequestFilter implements Filter {
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        if (!(request instanceof HttpServletRequest) || !(response instanceof HttpServletResponse)) {
+        if (!(request instanceof HttpServletRequest httpRequest)
+                || !(response instanceof HttpServletResponse httpResponse)) {
             throw new ServletException("LogRequestFilter supports only HTTP requests");
         }
-
-        HttpServletRequest httpRequest = (HttpServletRequest) request;
-        HttpServletResponse httpResponse = (HttpServletResponse) response;
 
         if (isInternalRequest(httpRequest)) {
             filterChain.doFilter(httpRequest, httpResponse);
@@ -172,7 +171,4 @@ public class LogRequestFilter implements Filter {
 
     @Override
     public void init(FilterConfig filterConfig) {}
-
-    @Override
-    public void destroy() {}
 }

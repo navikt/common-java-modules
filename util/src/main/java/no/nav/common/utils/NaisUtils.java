@@ -13,15 +13,16 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 
+@SuppressWarnings("unused")
 public class NaisUtils {
 
     public static String SECRETS_BASE_PATH_PROPERTY_NAME = "SECRETS_BASE_PATH";
-    private static String DEFAULT_SECRETS_BASE_PATH = "/var/run/secrets/nais.io";
-    private static String DEFAULT_CREDENTIALS_USERNAME_FILE = "username";
-    private static String DEFAULT_CREDENTIALS_PASSWORD_FILE = "password";
+    private static final String DEFAULT_SECRETS_BASE_PATH = "/var/run/secrets/nais.io";
+    private static final String DEFAULT_CREDENTIALS_USERNAME_FILE = "username";
+    private static final String DEFAULT_CREDENTIALS_PASSWORD_FILE = "password";
 
     public static String CONFIG_MAPS_BASE_PATH_PROPERTY_NAME = "CONFIG_BASE_MAPS_PATH";
-    private static String DEFAULT_CONFIG_MAPS_PATH = "/var/run/configmaps";
+    private static final String DEFAULT_CONFIG_MAPS_PATH = "/var/run/configmaps";
 
     public static Credentials getCredentials(String secretName, String usernameFileName, String passwordFileName) {
         String credentialsBasePath = EnvironmentUtils.getOptionalProperty(SECRETS_BASE_PATH_PROPERTY_NAME)
@@ -46,7 +47,7 @@ public class NaisUtils {
                 .filter(Files::isRegularFile)
                 .map(NaisUtils::readAllLines)
                 .flatMap(lines -> lines.stream().reduce((a, b) -> a + "\n" + b))
-                .orElseThrow(() -> new IllegalStateException(format("Fant ikke fil %s", path.toString())));
+                .orElseThrow(() -> new IllegalStateException(format("Fant ikke fil %s", path)));
     }
 
     @SneakyThrows
@@ -71,9 +72,10 @@ public class NaisUtils {
         String configMapsPath = EnvironmentUtils.getOptionalProperty(CONFIG_MAPS_BASE_PATH_PROPERTY_NAME)
                 .orElse(DEFAULT_CONFIG_MAPS_PATH);
         Path path = Paths.get(configMapsPath, configMap);
-        Stream<Path> files = Files.walk(path, 1).filter(Files::isRegularFile);
-
-        return files.collect(Collectors.toMap(file -> file.getFileName().toString(), NaisUtils::getFileContent));
+        try (Stream<Path> files = Files.walk(path, 1)) {
+            return files.filter(Files::isRegularFile)
+                    .collect(Collectors.toMap(file -> file.getFileName().toString(), NaisUtils::getFileContent));
+        }
     }
 
     public static Map<String, String> readConfigMap(String configMap, String... keys) {
@@ -82,8 +84,8 @@ public class NaisUtils {
         return Arrays.stream(keys)
                 .map(key -> Optional.ofNullable(configMapMap.get(key))
                         .map(value -> Pair.of(key, value))
-                        .orElseThrow(() -> new IllegalStateException(
-                                String.format("Fant ikke key %s i config map %s", key, configMap))))
+                        .orElseThrow(() ->
+                                new IllegalStateException(format("Fant ikke key %s i config map %s", key, configMap))))
                 .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond));
     }
 }

@@ -5,6 +5,7 @@ import lombok.Value;
 import no.nav.common.types.identer.AktorId;
 import no.nav.common.types.identer.Fnr;
 
+@SuppressWarnings("ClassCanBeRecord")
 @Value
 public class BrukerIdenter {
     Fnr fnr;

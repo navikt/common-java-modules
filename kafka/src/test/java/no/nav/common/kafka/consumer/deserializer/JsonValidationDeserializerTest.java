@@ -1,5 +1,6 @@
 package no.nav.common.kafka.consumer.deserializer;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -21,13 +22,15 @@ public class JsonValidationDeserializerTest {
         Schema schema = mock(Schema.class);
 
         TestData testData = new TestData("Test data");
-        byte[] testDataBytes = JsonUtils.toJson(testData).getBytes();
+        byte[] testDataBytes = JsonUtils.toJson(testData).getBytes(UTF_8);
 
-        JsonValidationDeserializer<TestData> serializer = new JsonValidationDeserializer<>(schema, TestData.class);
-        TestData deserializedTestData = serializer.deserialize("topic", testDataBytes);
+        try (JsonValidationDeserializer<TestData> deserializer =
+                new JsonValidationDeserializer<>(schema, TestData.class)) {
+            TestData deserializedTestData = deserializer.deserialize("topic", testDataBytes);
 
-        verify(schema, times(1)).validate(any());
-        assertEquals(testData, deserializedTestData);
+            verify(schema, times(1)).validate(any());
+            assertEquals(testData, deserializedTestData);
+        }
     }
 
     @Data

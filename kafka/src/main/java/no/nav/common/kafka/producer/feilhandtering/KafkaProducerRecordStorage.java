@@ -1,13 +1,11 @@
 package no.nav.common.kafka.producer.feilhandtering;
 
+import lombok.extern.slf4j.Slf4j;
 import no.nav.common.kafka.producer.util.ProducerUtils;
 import org.apache.kafka.clients.producer.ProducerRecord;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 public class KafkaProducerRecordStorage {
-
-    private final Logger log = LoggerFactory.getLogger(KafkaProducerRecordStorage.class);
 
     private final KafkaProducerRepository producerRepository;
 
@@ -18,9 +16,9 @@ public class KafkaProducerRecordStorage {
     public void store(ProducerRecord<byte[], byte[]> record) {
         try {
             producerRepository.storeRecord(ProducerUtils.mapToStoredRecord(record));
-            log.info("Stored producer record for topic " + record.topic());
+            log.info("Stored producer record for topic {}", record.topic());
         } catch (Exception e) {
-            log.error("Failed to store producer record for topic " + record.topic(), e);
+            log.error("Failed to store producer record for topic {}", record.topic(), e);
             throw e;
         }
     }

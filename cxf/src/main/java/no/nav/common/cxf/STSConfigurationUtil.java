@@ -4,6 +4,8 @@ import java.util.HashMap;
 import javax.xml.namespace.QName;
 import org.apache.cxf.Bus;
 import org.apache.cxf.BusException;
+import org.apache.cxf.binding.soap.Soap12;
+import org.apache.cxf.binding.soap.SoapMessage;
 import org.apache.cxf.endpoint.Client;
 import org.apache.cxf.endpoint.Endpoint;
 import org.apache.cxf.endpoint.EndpointException;
@@ -23,32 +25,34 @@ import org.apache.neethi.Policy;
 
 public class STSConfigurationUtil {
 
+    @SuppressWarnings("HttpUrlsUsage")
+    private static final String WS_TRUST_NAMESPACE = "http://docs.oasis-open.org/ws-sx/ws-trust/200512/wsdl";
+
     public static void configureStsForSystemUserInFSS(Client client, StsConfig stsConfig) {
-        configureSts(client, StsType.SYSTEM_USER_IN_FSS, stsConfig);
+        configureSts(client, stsConfig, StsType.SYSTEM_USER_IN_FSS);
     }
 
-    private static void configureSts(Client client, StsType stsType, StsConfig stsConfig) {
+    static void configureSts(Client client, StsConfig stsConfig, StsType stsType) {
         String location = stsConfig.url;
         String username = stsConfig.username;
         String password = stsConfig.password;
 
-        new WSAddressingFeature().initialize(client, client.getBus());
+        if (stsType == StsType.SYSTEM_USER_IN_FSS) {
+            new WSAddressingFeature().initialize(client, client.getBus());
+        }
 
         STSClient stsClient = createBasicSTSClient(client.getBus(), location, username, password, stsType);
         client.getRequestContext().put(SecurityConstants.STS_CLIENT, stsClient);
         client.getRequestContext()
                 .put(SecurityConstants.CACHE_ISSUED_TOKEN_IN_ENDPOINT, stsType.allowCachingInEndpoint());
-        setEndpointPolicyReference(client, "classpath:stspolicy.xml");
+        setEndpointPolicyReference(client, stsType);
     }
 
-    private static STSClient createBasicSTSClient(
-            Bus bus, String location, String username, String password, StsType stsType) {
+    static STSClient createBasicSTSClient(Bus bus, String location, String username, String password, StsType stsType) {
         NAVOidcSTSClient stsClient = new NAVOidcSTSClient(bus, stsType);
         stsClient.setWsdlLocation("wsdl/ws-trust-1.4-service.wsdl");
-        stsClient.setServiceQName(
-                new QName("http://docs.oasis-open.org/ws-sx/ws-trust/200512/wsdl", "SecurityTokenServiceProvider"));
-        stsClient.setEndpointQName(
-                new QName("http://docs.oasis-open.org/ws-sx/ws-trust/200512/wsdl", "SecurityTokenServiceSOAP"));
+        stsClient.setServiceQName(new QName(WS_TRUST_NAMESPACE, "SecurityTokenServiceProvider"));
+        stsClient.setEndpointQName(new QName(WS_TRUST_NAMESPACE, "SecurityTokenServiceSOAP"));
         stsClient.setEnableAppliesTo(false);
         stsClient.setAllowRenewing(false);
 
@@ -71,9 +75,13 @@ public class STSConfigurationUtil {
         return stsClient;
     }
 
-    private static void setEndpointPolicyReference(Client client, String uri) {
+    private static void setEndpointPolicyReference(Client client, StsType stsType) {
+        String uri = switch (stsType) {
+            case SYSTEM_USER_IN_FSS -> "classpath:stspolicy.xml";
+            case ON_BEHALF_OF_WITH_JWT -> "classpath:JwtSTSPolicy.xml";
+        };
         Policy policy = resolvePolicyReference(client, uri);
-        setClientEndpointPolicy(client, policy);
+        setClientEndpointPolicy(client, policy, stsType);
     }
 
     private static Policy resolvePolicyReference(Client client, String uri) {
@@ -82,20 +90,14 @@ public class STSConfigurationUtil {
         return resolver.resolveReference(uri);
     }
 
-    private static void setClientEndpointPolicy(Client client, Policy policy) {
+    private static void setClientEndpointPolicy(Client client, Policy policy, StsType stsType) {
         Endpoint endpoint = client.getEndpoint();
         EndpointInfo endpointInfo = endpoint.getEndpointInfo();
 
         PolicyEngine policyEngine = client.getBus().getExtension(PolicyEngine.class);
-        EndpointPolicy endpointPolicy = policyEngine.getClientEndpointPolicy(endpointInfo, client.getConduit(), null);
-        policyEngine.setClientEndpointPolicy(endpointInfo, endpointPolicy.updatePolicy(policy, null));
-    }
-
-    private static String requireProperty(String key) {
-        String property = System.getProperty(key);
-        if (property == null) {
-            throw new RuntimeException("Required property " + key + " not available.");
-        }
-        return property;
+        SoapMessage message = stsType == StsType.ON_BEHALF_OF_WITH_JWT ? new SoapMessage(Soap12.getInstance()) : null;
+        EndpointPolicy endpointPolicy = policyEngine.getClientEndpointPolicy(
+                endpointInfo, stsType == StsType.SYSTEM_USER_IN_FSS ? client.getConduit() : null, message);
+        policyEngine.setClientEndpointPolicy(endpointInfo, endpointPolicy.updatePolicy(policy, message));
     }
 }

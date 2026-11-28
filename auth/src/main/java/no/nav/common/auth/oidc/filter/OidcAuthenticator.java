@@ -9,6 +9,7 @@ import lombok.Value;
 import no.nav.common.auth.oidc.OidcTokenValidator;
 import no.nav.common.auth.utils.CookieUtils;
 
+@SuppressWarnings({"unused", "ClassCanBeRecord"})
 @Value
 public class OidcAuthenticator {
 

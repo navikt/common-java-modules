@@ -72,7 +72,7 @@ public class AktorregisterHttpClient implements AktorregisterClient {
         Map<AktorId, Fnr> aktorIdToFnrMap = new HashMap<>();
 
         oppslagMap.entrySet().stream().map(this::tilIdentOppslag).forEach(oppslag -> {
-            AktorId aktorId = AktorId.of(oppslag.getIdentTilRegister());
+            AktorId aktorId = AktorId.of(oppslag.identTilRegister());
             Optional<Fnr> maybeFnr = oppslag.getIdentFraRegister().map(Fnr::of);
 
             maybeFnr.ifPresent(fnr -> aktorIdToFnrMap.put(aktorId, fnr));
@@ -88,7 +88,7 @@ public class AktorregisterHttpClient implements AktorregisterClient {
         Map<Fnr, AktorId> fnrToAktorIdMap = new HashMap<>();
 
         oppslagMap.entrySet().stream().map(this::tilIdentOppslag).forEach(oppslag -> {
-            Fnr fnr = Fnr.of(oppslag.getIdentTilRegister());
+            Fnr fnr = Fnr.of(oppslag.identTilRegister());
             Optional<AktorId> maybeAktorId = oppslag.getIdentFraRegister().map(AktorId::of);
 
             maybeAktorId.ifPresent(aktorId -> fnrToAktorIdMap.put(fnr, aktorId));
@@ -122,10 +122,10 @@ public class AktorregisterHttpClient implements AktorregisterClient {
         IdentData identData = stringIdentDataMap.get(brukerId.get());
         var norskeIdenter = identData.identer.stream()
                 .filter(ident -> Identgruppe.NorskIdent.equals(ident.identgruppe))
-                .collect(toList());
+                .toList();
         var aktorIder = identData.identer.stream()
                 .filter(ident -> Identgruppe.AktoerId.equals(ident.identgruppe))
-                .collect(toList());
+                .toList();
 
         return new BrukerIdenter(
                 norskeIdenter.stream()
@@ -198,6 +198,7 @@ public class AktorregisterHttpClient implements AktorregisterClient {
         String personidenter = eksternBrukerIdList.stream().map(Id::get).collect(Collectors.joining(","));
         String requestUrl = createRequestUrl(aktorregisterUrl, identgruppe, gjeldende);
 
+        @SuppressWarnings("UastIncorrectHttpHeaderInspection")
         Request request = new Request.Builder()
                 .url(requestUrl)
                 .addHeader("Nav-Call-Id", UUID.randomUUID().toString())
@@ -241,6 +242,7 @@ public class AktorregisterHttpClient implements AktorregisterClient {
 
         public List<Ident> identer;
 
+        @SuppressWarnings("unused")
         public String feilmelding;
     }
 
@@ -253,26 +255,11 @@ public class AktorregisterHttpClient implements AktorregisterClient {
         public boolean gjeldende;
     }
 
-    private static class IdentOppslag {
-
-        /**
-         * Identen(fnr/aktør id) som det ble gjort oppslag på i aktørregisteret
-         */
-        private String identTilRegister;
-
-        /**
-         * Identen(fnr/aktør id) som det ble returnert fra aktørregisteret
-         */
-        private String identFraRegister;
-
-        public IdentOppslag(String identTilRegister, String identFraRegister) {
-            this.identTilRegister = identTilRegister;
-            this.identFraRegister = identFraRegister;
-        }
-
-        public String getIdentTilRegister() {
-            return identTilRegister;
-        }
+    /**
+     * @param identTilRegister Identen(fnr/aktør id) som det ble gjort oppslag på i aktørregisteret
+     * @param identFraRegister Identen(fnr/aktør id) som det ble returnert fra aktørregisteret
+     */
+    private record IdentOppslag(String identTilRegister, String identFraRegister) {
 
         public Optional<String> getIdentFraRegister() {
             return Optional.ofNullable(identFraRegister);

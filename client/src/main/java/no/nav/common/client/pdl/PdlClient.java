@@ -6,7 +6,7 @@ import no.nav.common.health.HealthCheck;
 
 /**
  * Generic client for sending requests to PDL.
- * More information can be found at https://navikt.github.io/pdl/index-intern.html
+ * More information can be found at <a href="https://navikt.github.io/pdl/index-intern.html">...</a>
  */
 public interface PdlClient extends HealthCheck {
 

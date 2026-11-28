@@ -8,8 +8,8 @@ public class GraphqlRequestBuilder<V> {
 
     public GraphqlRequestBuilder(String graphqlResourceFilePath) {
         this.graphqlRequestStr = FileUtils.getResourceFileAsString(graphqlResourceFilePath)
-                .replaceAll("\n", "")
-                .replaceAll("\r", "");
+                .replace("\n", "")
+                .replace("\r", "");
     }
 
     public GraphqlRequest<V> buildRequest(V variables) {
