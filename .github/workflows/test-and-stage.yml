@@ -1,0 +1,106 @@
+name: Test and stage publication
+# Gjenbrukbar workflow for test, versjonsgenerering og staging av publikasjonsartefakter.
+# Brukes av både hovedflyt og beta-flyt for å unngå duplisering.
+
+on:
+  workflow_call:
+    inputs:
+      version-suffix:
+        required: false
+        type: string
+        default: ""
+      upload-publication:
+        required: false
+        type: boolean
+        default: false
+      cache-read-only:
+        required: false
+        type: boolean
+        default: false
+    outputs:
+      version:
+        description: Generated release version
+        value: ${{ jobs.test.outputs.version }}
+      publication-artifact-id:
+        description: Uploaded publication artifact id
+        value: ${{ jobs.test.outputs['publication-artifact-id'] }}
+
+permissions: {}
+
+jobs:
+  test:
+    name: Run tests
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publication-artifact-id: ${{ steps.publication.outputs['artifact-id'] }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Create version
+        id: version
+        env:
+          VERSION_SUFFIX: ${{ inputs['version-suffix'] }}
+        run: |
+          case "$VERSION_SUFFIX" in
+            (*[!A-Za-z0-9._-]*)
+              echo "Ugyldig version-suffix: bare bokstaver, tall, punktum, understrek og bindestrek er tillatt"
+              exit 1
+              ;;
+          esac
+          VERSION="4.$(TZ=Europe/Oslo date +%Y.%m.%d_%H.%M)-$(git rev-parse --short=12 HEAD)"
+          VERSION="$VERSION$VERSION_SUFFIX"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ inputs['cache-read-only'] }}
+          gradle-home-cache-includes: |
+            caches
+            notifications
+            common-java-modules-testkit/caches
+
+      - name: Test and stage publication
+        run: >-
+          ./gradlew --no-daemon --console=plain
+          -Prevision="$VERSION"
+          -PstagingRepository="${{ runner.temp }}/publication-repository"
+          build publicationArtifacts publishAllPublicationsToStagingRepository
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports-${{ github.run_attempt }}
+          path: |
+            **/build/reports/tests/
+            **/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload publication
+        if: ${{ inputs['upload-publication'] }}
+        id: publication
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publication-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/publication-repository/
+          if-no-files-found: error
+          retention-days: 7
