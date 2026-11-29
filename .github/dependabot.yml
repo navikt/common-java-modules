@@ -1,20 +1,29 @@
 version: 2
 updates:
-  - package-ecosystem: "gradle" # See documentation for possible values
-    directory: "/" # Location of package manifests
+  - package-ecosystem: "gradle"
+    directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+      time: "03:00"
+      timezone: Europe/Oslo
     open-pull-requests-limit: 10
     cooldown:
-      default-days: 7
+      default-days: 4
     groups:
       minor-and-patch:
         update-types:
           - "minor"
           - "patch"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+      time: "03:00"
+      timezone: Europe/Oslo
     cooldown:
-      default-days: 7
+      default-days: 4
+    groups:
+      github-actions:
+        patterns:
+          - "*"
