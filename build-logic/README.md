@@ -167,5 +167,4 @@ Endrer du klassebaner, se `LibraryDependencies.kt` og `NativeDependenciesTest`.
 Endrer du modul-POM eller test-JAR, se `CommonPublishingConfiguration.kt`,
 `NativePublicationTest` og `PublishedPomConsumerTest`.
 Sjekk også faktiske konsumenter når Maven-kontrakten endres; testene dekker ikke
-alle bruksmønstre. Bakgrunn og migreringsgrenser står i
-[`docs/gradle-migration.md`](../docs/gradle-migration.md).
+alle bruksmønstre.

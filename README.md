@@ -83,9 +83,7 @@ The build publishes 19 framework-agnostic library modules. Version 1 included
 APIs, not the current branch layout.
 
 New releases no longer publish `abac` or `mor-pom`. Previously published
-versions remain available. See [module usage and retirement](docs/modulbruk-og-utfasing.md)
-and [the parent retirement checklist](build-logic/fjerne-mor-pom.md) before
-upgrading consumers that depend on either artifact.
+versions remain available.
 
 The dependency scope cleanup preserves existing API exports between common
 modules. Internal third-party dependencies use `implementation` or `runtimeOnly`
@@ -149,7 +147,7 @@ Kotlin DSL files. Run from the repository root:
 `spotlessCheck` reports formatting differences without changing source files.
 `spotlessApply` formats all targeted files, including main/test Java sources,
 the Kotlin sources in `build-logic`, and Gradle Kotlin DSL scripts.
-Kotlin formatting uses the existing `build-logic/.editorconfig`.
+Kotlin formatting uses the root `.editorconfig`.
 Formatter versions follow the pinned Spotless plugin version.
 Java wildcard imports, including static wildcard imports, fail the formatting
 check. Use explicit imports. The root `.editorconfig` also configures IntelliJ
@@ -161,7 +159,7 @@ changes before pushing.
 
 ## Building the libraries
 
-Use JDK 21 and the checked-in Gradle 9.9.1 wrapper. Docker must be running for
+Use JDK 21 and the checked-in Gradle wrapper. Docker must be running for
 the Kafka/PostgreSQL integration tests. Run from the root directory:
 
 ```shell
@@ -193,133 +191,8 @@ Coordinates remain `no.nav.common:<module>`. The default development version
 is `1-SNAPSHOT`; override it with `-Prevision=<version>`. Existing Maven consumer
 examples above remain valid.
 
-Gradle is the sole active build. Source-tree Maven POMs have been removed;
-Gradle still publishes Maven-compatible module POMs for consumers. New
-releases do not include `no.nav.common:mor-pom`; previously published
-versions remain available. Maven projects that inherit `mor-pom` or import
-it for dependency management must choose another parent or manage versions
-directly before moving to a release without it. See
-[the migration and validation report](docs/gradle-migration.md) for compatibility
-decisions, known limitations, and the rollout/rollback checklist.
-
-## Dependency follow-up
-
-Unused test declarations and redundant runtime declarations have been removed.
-See [the dependency cleanup](docs/gradle-migration.md#unused-dependency-cleanup).
-Runtime dependency follow-up:
-
-- [ ] Review the runtime Logback provider in
-  [`token-client`](token-client/build.gradle.kts). Move Logback to test scope for
-  `TokenErrorResponseTest` only after confirming that consuming applications
-  supply their own SLF4J provider.
-- [x] Remove the unused runtime `jakarta.ws.rs-api` dependency from
-  [`rest`](rest/build.gradle.kts).
-
-**Breaking change for REST consumers:** `rest` no longer supplies
-`jakarta.ws.rs:jakarta.ws.rs-api` transitively. Consumers that need JAX-RS must
-declare their own dependency. Removal does not wait for consumer migrations.
-The dependency remains in common modules that use it, including `auth` and
-`client`.
-
-## Test follow-up
-
-The remaining test cleanup is tracked separately from the exception assertions,
-Kafka offset/order assertions, secure-log isolation, and instance-bound WireMock
-registration.
-
-- [x] Restore `System.out` on failure in `LogbackStdoutJsonTest`. Restore original
-  MDC and system property values in the REST, feature-toggle, environment, and
-  `InstanceSwitcherTest` fixtures, including expected-exception paths.
-- [x] Detach and stop test appenders in `LogRequestFilterTest` and the MDC test in
-  `JobRunnerTest`. Close the session returned by `MockitoAnnotations.openMocks()`
-  in `LogRequestFilterTest`.
-- [x] Close accepted sockets/readers and server sockets in the metrics fixtures.
-  Call `SensuHandler.shutdown()` and shut down test executors in
-  `SensuHandlerTest` and `SocketIntegrasjonTest`. Assert retry results and replace
-  fixed sleeps with bounded waits for observable results.
-- [x] Close the producer on failure in `KafkaProducerWithClientMetricsTest` and
-  replace its fixed sleep with a bounded wait for completed metric callbacks.
-- [x] Make Kafka client/processor cleanup run after failed assertions and waits.
-- [x] Separate restartable Kafka `stop()` from terminal, bounded shutdown.
-  Final test cleanup waits for active callbacks, publication, database deletion,
-  publisher closure and owned executor termination. Consumer processor `stop()`
-  remains nonblocking. Restart cannot overlap a draining worker. Plain consumer
-  `stop()` logs timeouts and interruption; `stop(Duration)`, consumer `close()`
-  and producer `closeAndAwait()` fail explicitly without interrupting active work.
-  Legacy producer `close()` remains nonblocking and is deprecated for removal. See the
-  [Kafka lifecycle and cleanup contract](kafka/README.md#livssyklus-og-opprydding)
-  for compatibility and migration details.
-- [x] Await callback counts and database state together in
-  `KafkaConsumerRecordProcessorIntegrationTest`; a callback count alone does not
-  prove that database deletion has completed.
-- [x] In `FeatureToggledKafkaConsumerClientTest`, observe a scheduled poll after
-  the feature changes before asserting that `stop()` was not called. Dispose of
-  the scheduler after the test.
-- [x] Use a thread-safe collection and bounded completion in
-  `AuthContextHolderTest`. Propagate interrupted waits instead of ignoring them.
-- [x] Change `SystemPropertiesRule` to restore the state captured before each
-  evaluation rather than a static class-loading snapshot. Add regression tests
-  and assess compatibility for consumers of the published test helper.
-- [x] Assert that the filter chain is untouched in the four rejection tests in
-  `OidcAuthenticationFilterTest`, in addition to checking HTTP 401.
-- [x] Compare the actual serialized JSON body in `RestUtilsTest`, not only its
-  length. Cover empty HTTP 200 separately from the duplicated HTTP 204 case.
-- [x] Remove the port-probe/bind race in `OidcProviderTestRule` and `PortUtils`.
-  Preserve or explicitly migrate helper APIs that expose ports before startup.
-- [x] Strengthen `CollectionUtilsTest` partition assertions to cover contents,
-  chunk sizes, and ordering. Replace the remaining unchecked list captors with
-  typed `ArgumentCaptor.captor()` where supported.
-
-### Test-helper compatibility
-
-`SystemPropertiesRule` now captures system properties immediately before each
-evaluation and restores them even when the test fails. `setProperty(name, value)`
-retains its signature and fluent return type, but applies the configured values
-only during evaluation. Calls from `@Before` or the test body still take effect
-immediately and are restored afterward. Code that reads values while constructing
-a test must move that work into `@Before` or the test body. Property values are no longer
-logged. The rule does not isolate tests that modify system properties concurrently.
-
-`OidcProviderTestRule` now lets WireMock bind an OS-assigned port during startup.
-Its constructor and URL getter signatures are unchanged, but URL getters require
-a running server. Move URL-dependent initialization into `@Before` or the test
-body, after the rule starts. `PortUtils.findAvailablePort()` and its class have
-been removed: probing and closing a socket cannot reserve a port for a later
-bind. Consumers must use dynamic ports on their server and read the port after
-startup. Removing `PortUtils` breaks source and binary compatibility for its
-callers in the published `auth` test artifact.
-
-## CI follow-up
-
-[CI](.github/workflows/main.yml) runs `./gradlew build` for pull
-requests and pushes to `main`, including tests and Spotless checks. Only pushes
-to `main` can publish a release, after the build succeeds. The
-[beta-release workflow](.github/workflows/package-feature-branch.yml) runs tests
-when started manually (`workflow_dispatch`), then publishes a beta release.
-
-- [x] Run `./gradlew build` automatically for pull requests, including tests and
-  Spotless checks. Restrict the release job to pushes to `main` so pull requests
-  cannot publish releases.
-
-## Security follow-up
-
-Track these scanner findings separately from the formatting changes. The alerts
-do not establish that sensitive data has been logged or exposed.
-
-- [x] Limit OAuth failure output in `AzureAdMachineToMachineTokenClient`,
-  `AzureAdOnBehalfOfTokenClient`, and `TokenXOnBehalfOfTokenClient` to a fixed
-  operation name, HTTP status, and allowlisted error code. Response descriptions,
-  arbitrary error codes, scopes, and parser exception details are not logged or
-  included in the resulting exception. Regression tests cover all three clients.
-- [x] Replace trust-all behavior in the `test` module with explicit certificate
-  trust and hostname verification. Legacy adapters retain their signatures but
-  now validate certificates. Global TLS configuration methods fail explicitly
-  instead of changing JVM defaults.
-
-**Breaking change for test consumers:** replace calls to
-`disableCertificateChecks()`, `setupKeyAndTrustStore()`, and the
-`CertificateCheckDisabler` servlet listener with client-local TLS configuration.
-See [the TLS test-helper migration](docs/gradle-migration.md#tls-test-helpers).
+Maven-compatibility and `mor-pom` retirement details are documented in this
+repository's build-logic and module READMEs.
 
 ### Contact
 

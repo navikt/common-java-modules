@@ -2,8 +2,15 @@ import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.publish.maven.tasks.GenerateMavenPom
 
-val revision = providers.gradleProperty("revision").get()
-val stagedGroup = file(providers.gradleProperty("stagingRepository").get()).resolve("no/nav/common")
+val revision =
+    providers.gradleProperty("revision").orNull
+        ?: error("Mangler -Prevision=<versjon>")
+
+val stagedRepository =
+    providers.gradleProperty("stagingRepository").orNull
+        ?: error("Mangler -PstagingRepository=<katalog>")
+
+val stagedGroup = file(stagedRepository).resolve("no/nav/common")
 
 subprojects {
     pluginManager.apply("maven-publish")
@@ -16,10 +23,13 @@ subprojects {
         repositories {
             maven {
                 name = "GitHubPackages"
-                url = uri(
-                    providers.gradleProperty("publicationRepository")
-                        .getOrElse("https://maven.pkg.github.com/navikt/common-java-modules"),
-                )
+                url =
+                    uri(
+                        providers
+                            .gradleProperty("publicationRepository")
+                            .getOrElse("https://maven.pkg.github.com/navikt/common-java-modules"),
+                    )
+
                 if (url.scheme == "https") {
                     credentials {
                         username = providers.environmentVariable("GITHUB_ACTOR").orNull
