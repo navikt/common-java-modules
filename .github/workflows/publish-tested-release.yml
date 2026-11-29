@@ -51,8 +51,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ inputs.version }}
         run: >-
-          if [[ ! "$VERSION" =~ ^4\.[0-9]{4}\.[0-9]{2}\.[0-9]{2}_[0-9]{2}\.[0-9]{2}-[0-9a-f]{12}[A-Za-z0-9._-]*$ ]]; then
-            echo "Ugyldig version-format: forventer 4.YYYY.MM.DD_HH.mm-<12 hex> med valgfritt suffiks (bokstaver, tall, punktum, understrek eller bindestrek)"
+          if [[ ! "$VERSION" =~ ^4\.[0-9]{4}\.[0-9]{2}\.[0-9]{2}_[0-9]{2}\.[0-9]{2}-[0-9a-f]{12}[A-Za-z0-9._-]*$ ]] || ! git check-ref-format "refs/tags/$VERSION"; then
+            echo "Ugyldig versjon: forventer 4.YYYY.MM.DD_HH.mm-<12 hex> med valgfritt suffiks og et gyldig Git-taggnavn"
             exit 1
           fi &&
           ./gradlew --no-daemon --console=plain
