@@ -10,11 +10,13 @@ import static no.nav.common.rest.filter.LogRequestFilter.NAV_CALL_ID_HEADER_NAME
 import static no.nav.common.rest.filter.LogRequestFilter.NAV_CONSUMER_ID_HEADER_NAME;
 import static no.nav.common.test.wiremock.WireMockTestUtils.createWireMockExtension;
 import static no.nav.common.utils.EnvironmentUtils.NAIS_APP_NAME_PROPERTY_NAME;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
 import no.nav.common.log.MDCConstants;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -109,5 +111,25 @@ public class RestClientTest {
         try (Response ignored = client.newCall(request).execute()) {
             wireMockRule.verify(getRequestedFor(anyUrl()).withHeader(NAV_CALL_ID_HEADER_NAME, idPattern));
         }
+    }
+
+    @Test
+    public void base_client_builder_skal_bruke_eksakt_innsendt_interceptor_og_beholde_standardinnstillinger() {
+        LogRequestInterceptor interceptor = new LogRequestInterceptor();
+        OkHttpClient client = RestClient.baseClientBuilder(interceptor).build();
+
+        assertThat(client.interceptors()).containsExactly(interceptor);
+        assertThat(client.connectTimeoutMillis()).isEqualTo((int) TimeUnit.SECONDS.toMillis(5));
+        assertThat(client.readTimeoutMillis()).isEqualTo((int) TimeUnit.SECONDS.toMillis(5));
+        assertThat(client.writeTimeoutMillis()).isEqualTo((int) TimeUnit.SECONDS.toMillis(5));
+        assertThat(client.followRedirects()).isFalse();
+
+        OkHttpClient standardClient = RestClient.baseClientBuilder().build();
+        assertThat(standardClient.interceptors()).hasSize(1);
+        assertThat(standardClient.interceptors().getFirst()).isInstanceOf(LogRequestInterceptor.class);
+        assertThat(standardClient.connectTimeoutMillis()).isEqualTo((int) TimeUnit.SECONDS.toMillis(5));
+        assertThat(standardClient.readTimeoutMillis()).isEqualTo((int) TimeUnit.SECONDS.toMillis(5));
+        assertThat(standardClient.writeTimeoutMillis()).isEqualTo((int) TimeUnit.SECONDS.toMillis(5));
+        assertThat(standardClient.followRedirects()).isFalse();
     }
 }

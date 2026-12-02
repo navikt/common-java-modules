@@ -6,6 +6,7 @@ import static no.nav.common.utils.EnvironmentUtils.getApplicationName;
 import static no.nav.common.utils.StringUtils.of;
 
 import java.io.IOException;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.common.log.MDCConstants;
 import no.nav.common.utils.IdUtils;
@@ -15,9 +16,31 @@ import okhttp3.Request;
 import okhttp3.Response;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.MDC;
+import org.slf4j.event.Level;
 
 @Slf4j
 public class LogRequestInterceptor implements Interceptor {
+    public enum LogLevel {
+        TRACE,
+        DEBUG,
+        INFO,
+        WARN,
+        ERROR
+    }
+
+    private final Map<Integer, LogLevel> logLevels;
+
+    public LogRequestInterceptor() {
+        this(Map.of());
+    }
+
+    /**
+     * Overrides log levels by HTTP status code. Status codes not present in the map retain the default level (DEBUG for
+     * 2xx, WARN otherwise).
+     */
+    public LogRequestInterceptor(Map<Integer, LogLevel> logLevels) {
+        this.logLevels = Map.copyOf(logLevels);
+    }
 
     @Override
     public @NotNull Response intercept(@NotNull Chain chain) throws IOException {
@@ -41,21 +64,11 @@ public class LogRequestInterceptor implements Interceptor {
         try {
             Response response = chain.proceed(request);
             long timeTakenMs = System.currentTimeMillis() - requestStarted;
-            if (response.isSuccessful()) {
-                log.debug(
-                        "OUT status={} method={} time={}ms url={}",
-                        response.code(),
-                        request.method(),
-                        timeTakenMs,
-                        url);
-            } else {
-                log.warn(
-                        "Request not successful: status={} method={} time={}ms url={}",
-                        response.code(),
-                        request.method(),
-                        timeTakenMs,
-                        url);
-            }
+            LogLevel logLevel = resolveLogLevel(response.code());
+            String message = logLevel == LogLevel.WARN || logLevel == LogLevel.ERROR
+                    ? "Request not successful: status={} method={} time={}ms url={}"
+                    : "OUT status={} method={} time={}ms url={}";
+            log.atLevel(toSlf4jLevel(logLevel)).log(message, response.code(), request.method(), timeTakenMs, url);
             return response;
         } catch (Throwable exception) {
             long timeTakenMs = System.currentTimeMillis() - requestStarted;
@@ -63,6 +76,24 @@ public class LogRequestInterceptor implements Interceptor {
             log.error("Request failed: method={} time={}ms url={}", request.method(), timeTakenMs, url, exception);
             throw exception;
         }
+    }
+
+    private LogLevel resolveLogLevel(int statusCode) {
+        LogLevel configuredLevel = logLevels.get(statusCode);
+        if (configuredLevel != null) {
+            return configuredLevel;
+        }
+        return statusCode >= 200 && statusCode < 300 ? LogLevel.DEBUG : LogLevel.WARN;
+    }
+
+    private static Level toSlf4jLevel(LogLevel logLevel) {
+        return switch (logLevel) {
+            case TRACE -> Level.TRACE;
+            case DEBUG -> Level.DEBUG;
+            case INFO -> Level.INFO;
+            case WARN -> Level.WARN;
+            case ERROR -> Level.ERROR;
+        };
     }
 
     private static String toStringWithoutQuery(HttpUrl url) {
