@@ -16,8 +16,13 @@ public class RestClient {
     }
 
     public static OkHttpClient.Builder baseClientBuilder() {
+        return baseClientBuilder(new LogRequestInterceptor());
+    }
+
+    /** Creates a base client builder using the supplied request logging interceptor. */
+    public static OkHttpClient.Builder baseClientBuilder(LogRequestInterceptor logRequestInterceptor) {
         return new OkHttpClient.Builder()
-                .addInterceptor(new LogRequestInterceptor())
+                .addInterceptor(logRequestInterceptor)
                 .connectTimeout(5, TimeUnit.SECONDS)
                 .readTimeout(5, TimeUnit.SECONDS)
                 .writeTimeout(5, TimeUnit.SECONDS)
