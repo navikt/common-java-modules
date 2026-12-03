@@ -28,15 +28,18 @@ public class LogRequestInterceptor implements Interceptor {
         ERROR
     }
 
-    private Map<Integer, LogLevel> logLevels = Map.of();
+    private final Map<Integer, LogLevel> logLevels;
+
+    public LogRequestInterceptor() {
+        this(Map.of());
+    }
 
     /**
-     * Configures custom log levels by HTTP status code and returns this interceptor for chaining. Status codes not
-     * present in the map retain the default level ({@link LogLevel#DEBUG} for 2xx, {@link LogLevel#WARN} otherwise).
+     * Overrides log levels by HTTP status code. Status codes not present in the map retain the default level (DEBUG for
+     * 2xx, WARN otherwise).
      */
-    public LogRequestInterceptor withLogLevel(Map<Integer, LogLevel> logLevels) {
+    public LogRequestInterceptor(Map<Integer, LogLevel> logLevels) {
         this.logLevels = Map.copyOf(logLevels);
-        return this;
     }
 
     @Override

@@ -136,8 +136,7 @@ public class RestClientTest {
 
     @Test
     public void custom_interceptor_skal_fortsatt_legge_pa_headers() throws IOException {
-        OkHttpClient client = RestClient.baseClientBuilder(
-                        new LogRequestInterceptor().withLogLevel(Map.of(404, LogLevel.INFO)))
+        OkHttpClient client = RestClient.baseClientBuilder(new LogRequestInterceptor(Map.of(404, LogLevel.INFO)))
                 .build();
         MDC.put(MDCConstants.MDC_CALL_ID, "CALL_ID");
         System.setProperty(NAIS_APP_NAME_PROPERTY_NAME, "test");
