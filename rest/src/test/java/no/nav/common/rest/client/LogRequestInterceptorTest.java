@@ -14,8 +14,11 @@ import ch.qos.logback.core.read.ListAppender;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import java.io.IOException;
 import java.net.UnknownHostException;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import no.nav.common.log.MDCConstants;
+import no.nav.common.rest.client.LogRequestInterceptor.LogLevel;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -36,11 +39,14 @@ public class LogRequestInterceptorTest {
     private final Logger filterLogger = (Logger) LoggerFactory.getLogger(LogRequestInterceptor.class);
 
     private Map<String, String> previousContextMap;
+    private Level previousLogLevel;
 
     @BeforeEach
     public void setUp() {
         previousContextMap = MDC.getCopyOfContextMap();
         MDC.clear();
+        previousLogLevel = filterLogger.getLevel();
+        filterLogger.setLevel(Level.TRACE);
         filterAppender = new ListAppender<>();
         filterAppender.start();
         filterLogger.addAppender(filterAppender);
@@ -50,6 +56,7 @@ public class LogRequestInterceptorTest {
     public void tearDown() {
         filterLogger.detachAppender(filterAppender);
         filterAppender.stop();
+        filterLogger.setLevel(previousLogLevel);
         if (previousContextMap == null) {
             MDC.clear();
         } else {
@@ -73,6 +80,9 @@ public class LogRequestInterceptorTest {
             assertThat(filterAppender.list).hasSize(1);
             assertThat(filterAppender.list).allMatch(iLoggingEvent -> iLoggingEvent.getLevel() == Level.DEBUG);
             assertThat(filterAppender.list)
+                    .allMatch(iLoggingEvent ->
+                            iLoggingEvent.getFormattedMessage().matches(expectedSuccessLogMessage(200)));
+            assertThat(filterAppender.list)
                     .allMatch(iLoggingEvent -> iLoggingEvent.getMDCPropertyMap().containsKey(MDCConstants.MDC_CALL_ID));
         }
     }
@@ -92,6 +102,9 @@ public class LogRequestInterceptorTest {
             assertThat(response.code()).isEqualTo(500);
             assertThat(filterAppender.list).hasSize(1);
             assertThat(filterAppender.list).allMatch(iLoggingEvent -> iLoggingEvent.getLevel() == Level.WARN);
+            assertThat(filterAppender.list)
+                    .allMatch(iLoggingEvent ->
+                            iLoggingEvent.getFormattedMessage().matches(expectedNotSuccessfulLogMessage(500)));
             assertThat(filterAppender.list)
                     .allMatch(iLoggingEvent -> iLoggingEvent.getMDCPropertyMap().containsKey(MDCConstants.MDC_CALL_ID));
         }
@@ -116,6 +129,8 @@ public class LogRequestInterceptorTest {
         assertThat(filterAppender.list).hasSize(1);
         assertThat(filterAppender.list).allMatch(iLoggingEvent -> iLoggingEvent.getLevel() == Level.ERROR);
         assertThat(filterAppender.list)
+                .allMatch(iLoggingEvent -> iLoggingEvent.getFormattedMessage().matches(expectedFailedLogMessage()));
+        assertThat(filterAppender.list)
                 .allMatch(iLoggingEvent -> iLoggingEvent.getMDCPropertyMap().containsKey(MDCConstants.MDC_CALL_ID));
     }
 
@@ -134,11 +149,98 @@ public class LogRequestInterceptorTest {
             assertThat(response.code()).isEqualTo(200);
             assertThat(filterAppender.list).hasSize(1);
             assertThat(filterAppender.list)
-                    .allMatch(
-                            iLoggingEvent -> iLoggingEvent.getFormattedMessage().contains("url=http://localhost"));
+                    .allMatch(iLoggingEvent ->
+                            iLoggingEvent.getFormattedMessage().matches(expectedSuccessLogMessage(200)));
             assertThat(filterAppender.list)
                     .allMatch(iLoggingEvent ->
                             !iLoggingEvent.getFormattedMessage().contains("queryparm"));
         }
+    }
+
+    @Test
+    public void default_log_level_skal_folge_http_statusgrenser() throws IOException {
+        OkHttpClient client = RestClient.baseClient();
+
+        assertResponseLog(client, 200, Level.DEBUG, expectedSuccessLogMessage(200));
+        assertResponseLog(client, 299, Level.DEBUG, expectedSuccessLogMessage(299));
+        assertResponseLog(client, 300, Level.WARN, expectedNotSuccessfulLogMessage(300));
+        assertResponseLog(client, 404, Level.WARN, expectedNotSuccessfulLogMessage(404));
+        assertResponseLog(client, 500, Level.WARN, expectedNotSuccessfulLogMessage(500));
+    }
+
+    @Test
+    public void interceptor_skal_stotte_alle_loggnivaa() throws IOException {
+        LogRequestInterceptor interceptor = new LogRequestInterceptor(Map.of(
+                200, LogLevel.TRACE,
+                201, LogLevel.DEBUG,
+                404, LogLevel.INFO,
+                400, LogLevel.WARN,
+                500, LogLevel.ERROR));
+        OkHttpClient client = RestClient.baseClientBuilder(interceptor).build();
+
+        assertResponseLog(client, 200, Level.TRACE, expectedSuccessLogMessage(200));
+        assertResponseLog(client, 201, Level.DEBUG, expectedSuccessLogMessage(201));
+        assertResponseLog(client, 404, Level.INFO, expectedSuccessLogMessage(404));
+        assertResponseLog(client, 400, Level.WARN, expectedNotSuccessfulLogMessage(400));
+        assertResponseLog(client, 500, Level.ERROR, expectedNotSuccessfulLogMessage(500));
+    }
+
+    @Test
+    public void custom_log_levels_skal_beholde_standardniva_for_ovrige_statuser() throws IOException {
+        LogRequestInterceptor interceptor = new LogRequestInterceptor(Map.of(404, LogLevel.INFO, 500, LogLevel.ERROR));
+        OkHttpClient client = RestClient.baseClientBuilder(interceptor).build();
+
+        assertResponseLog(client, 404, Level.INFO, expectedSuccessLogMessage(404));
+        assertResponseLog(client, 500, Level.ERROR, expectedNotSuccessfulLogMessage(500));
+        assertResponseLog(client, 200, Level.DEBUG, expectedSuccessLogMessage(200));
+        assertResponseLog(client, 400, Level.WARN, expectedNotSuccessfulLogMessage(400));
+    }
+
+    @Test
+    public void constructor_skal_avvise_null_map_og_nivaa() {
+        assertThrows(NullPointerException.class, () -> new LogRequestInterceptor(null));
+        assertThrows(NullPointerException.class, () -> new LogRequestInterceptor(Collections.singletonMap(404, null)));
+    }
+
+    @Test
+    public void constructor_skal_kopiere_innsendt_map() throws IOException {
+        Map<Integer, LogLevel> logLevels = new HashMap<>();
+        logLevels.put(404, LogLevel.INFO);
+        LogRequestInterceptor interceptor = new LogRequestInterceptor(logLevels);
+        OkHttpClient client = RestClient.baseClientBuilder(interceptor).build();
+
+        logLevels.put(404, LogLevel.ERROR);
+        logLevels.put(500, LogLevel.TRACE);
+
+        assertResponseLog(client, 404, Level.INFO, expectedSuccessLogMessage(404));
+        assertResponseLog(client, 500, Level.WARN, expectedNotSuccessfulLogMessage(500));
+    }
+
+    private void assertResponseLog(OkHttpClient client, int statusCode, Level expectedLevel, String expectedMessage)
+            throws IOException {
+        wireMockRule.stubFor(get(anyUrl()).willReturn(aResponse().withStatus(statusCode)));
+        try (Response response = client.newCall(new Request.Builder()
+                        .url("http://localhost:" + wireMockRule.getPort())
+                        .build())
+                .execute()) {
+            assertThat(response.code()).isEqualTo(statusCode);
+        }
+        assertThat(filterAppender.list).hasSize(1);
+        ILoggingEvent event = filterAppender.list.getFirst();
+        assertThat(event.getLevel()).isEqualTo(expectedLevel);
+        assertThat(event.getFormattedMessage()).matches(expectedMessage);
+        filterAppender.list.clear();
+    }
+
+    private static String expectedSuccessLogMessage(int statusCode) {
+        return "OUT status=" + statusCode + " method=GET time=\\d+ms url=http://localhost:[0-9]+/?";
+    }
+
+    private static String expectedNotSuccessfulLogMessage(int statusCode) {
+        return "Request not successful: status=" + statusCode + " method=GET time=\\d+ms url=http://localhost:[0-9]+/?";
+    }
+
+    private static String expectedFailedLogMessage() {
+        return "Request failed: method=GET time=\\d+ms url=http://localhost:[0-9]+/?";
     }
 }
