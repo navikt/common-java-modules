@@ -21,7 +21,7 @@ jetty = "12.1.15"
 jackson = "3.3.0"
 jackson2 = "2.23.0"
 jackson-annotations = "2.23"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 gson = "2.15.0"
 org-json = "20260814"
 avro = "1.12.2"
@@ -30,9 +30,9 @@ json-schema-validation = "1.14.6"
 
 # Klienter og integrasjoner
 okhttp = "5.5.1"
-nimbusds = "11.39"
+nimbusds = "11.39.1"
 bitbucket-jose4 = "0.9.7"
-unleash = "12.3.2"
+unleash = "12.3.3"
 kafka = "4.4.0"
 
 # Hjelpebiblioteker
