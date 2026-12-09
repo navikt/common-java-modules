@@ -15,7 +15,7 @@ cxf-core = "4.2.4"
 jakarta-servlet = "6.1.0"
 jakarta-ws-rs-api = "4.0.0"
 spring = "7.1.0"
-jetty = "12.1.15"
+jetty = "12.1.16"
 
 # JSON og serialisering
 jackson = "3.3.0"
