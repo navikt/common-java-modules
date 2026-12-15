@@ -11,7 +11,7 @@ prometheus = "0.16.0"
 
 # Web og applikasjonsrammeverk
 cxf-jaxws-blueprint = "7.0.1"
-cxf-core = "4.2.4"
+cxf-core = "4.2.5"
 jakarta-servlet = "6.1.0"
 jakarta-ws-rs-api = "4.0.0"
 spring = "7.1.0"
