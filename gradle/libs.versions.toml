@@ -18,8 +18,8 @@ spring = "7.1.0"
 jetty = "12.1.16"
 
 # JSON og serialisering
-jackson = "3.3.0"
-jackson2 = "2.23.0"
+jackson = "3.3.1"
+jackson2 = "2.23.1"
 jackson-annotations = "2.23"
 kotlin = "2.5.0"
 gson = "2.15.0"
