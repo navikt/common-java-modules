@@ -59,13 +59,13 @@ public class GracefulKafkaProducer<K, V> extends KafkaProducer<K, V> {
         if (timeout.isNegative()) {
             throw new IllegalArgumentException("The timeout cannot be negative.");
         }
-        timeout.toMillis();
+        long timeoutMs = timeout.toMillis();
 
         if (closed.compareAndSet(false, true)) {
             removeShutdownHookIfPresent();
         }
 
-        super.close(timeout);
+        super.close(Duration.ofMillis(timeoutMs));
     }
 
     private void removeShutdownHookIfPresent() {
