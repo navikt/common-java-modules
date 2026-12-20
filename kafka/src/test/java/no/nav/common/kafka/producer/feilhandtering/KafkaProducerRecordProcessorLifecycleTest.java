@@ -168,7 +168,7 @@ public class KafkaProducerRecordProcessorLifecycleTest {
                 .when(repository)
                 .deleteRecords(List.of(1L));
         KafkaProducerRecordProcessor processor =
-                new KafkaProducerRecordProcessor(DAY_MS, DAY_MS, 10, 2, false, repository, publisher, () -> true, null);
+                new KafkaProducerRecordProcessor(DAY_MS, 10, 10, 2, false, repository, publisher, () -> true, null);
         try {
             // Act
             processor.start();
