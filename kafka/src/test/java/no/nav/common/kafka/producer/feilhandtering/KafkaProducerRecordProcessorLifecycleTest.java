@@ -148,6 +148,43 @@ public class KafkaProducerRecordProcessorLifecycleTest {
     }
 
     @Test
+    public void skal_slette_bekreftede_meldinger_og_ta_feilpause_ved_ufullstendig_publisering() throws Exception {
+        // Arrange
+        KafkaProducerRepository repository = mock(KafkaProducerRepository.class);
+        KafkaProducerRecordPublisher publisher = mock(KafkaProducerRecordPublisher.class);
+        List<StoredProducerRecord> records =
+                List.of(mock(StoredProducerRecord.class), mock(StoredProducerRecord.class));
+        CountDownLatch deleted = new CountDownLatch(1);
+        CountDownLatch nextRead = new CountDownLatch(1);
+        when(repository.getRecords(2)).thenReturn(records).thenAnswer(invocation -> {
+            nextRead.countDown();
+            return List.of();
+        });
+        when(publisher.publishStoredRecords(records)).thenReturn(List.of(1L));
+        doAnswer(invocation -> {
+                    deleted.countDown();
+                    return null;
+                })
+                .when(repository)
+                .deleteRecords(List.of(1L));
+        KafkaProducerRecordProcessor processor =
+                new KafkaProducerRecordProcessor(DAY_MS, DAY_MS, 10, 2, false, repository, publisher, () -> true, null);
+        try {
+            // Act
+            processor.start();
+
+            // Assert
+            vent(deleted);
+            assertFalse(nextRead.await(250, TimeUnit.MILLISECONDS));
+            processor.closeAndAwait(TIMEOUT);
+            verify(repository).deleteRecords(List.of(1L));
+            verify(publisher).publishStoredRecords(records);
+        } finally {
+            processor.closeAndAwait(TIMEOUT);
+        }
+    }
+
+    @Test
     @SuppressWarnings("removal")
     public void skal_melde_publisherfeil_ved_gjentatt_lukking() throws Exception {
         KafkaProducerRecordPublisher publisher = mock(KafkaProducerRecordPublisher.class);

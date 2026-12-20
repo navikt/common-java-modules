@@ -222,9 +222,13 @@ public class KafkaProducerRecordProcessor implements AutoCloseable {
             List<StoredProducerRecord> records = topicWhitelist == null
                     ? producerRepository.getRecords(recordsBatchSize)
                     : producerRepository.getRecords(recordsBatchSize, topicWhitelist);
-            if (!records.isEmpty()) {
-                publishStoredRecords(records);
+
+            // Publisheren kan rapportere en delvis publisering uten å kaste. Ta feilpause
+            // også for fulle batcher, så vi ikke leser de samme radene om igjen uten opphold.
+            if (!records.isEmpty() && publishStoredRecords(records) < records.size()) {
+                return !lifecycle.pause(Duration.ofMillis(errorTimeoutMs));
             }
+
             if (records.size() < recordsBatchSize) {
                 return !lifecycle.pause(Duration.ofMillis(pollTimeoutMs));
             }
@@ -238,18 +242,21 @@ public class KafkaProducerRecordProcessor implements AutoCloseable {
     }
 
     /**
-     * Venter på publisheren og sletter bare meldingene den rapporterer som publisert.
+     * Venter på publisheren og sletter bekreftede rader før en eventuell feilpause,
+     * slik at neste forsøk ikke leser dem på nytt.
      *
      * <p>Batched-publisheren sender asynkront og bruker flush for å vente på sends og callbacks.
      * Queued-publisheren sender synkront. Producer-callbacks må ikke kalle prosessorens closeAndAwait,
      * siden metoden venter på at publiseringen og callbackene blir ferdige.
      *
      * @param records batchen som skal publiseres før eventuell sletting
+     * @return antall publiserte meldinger
      * @see <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html#flush()">Kafka 4.4 flush venter på tidligere sends og callbacks</a>
      * @see <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html#send(org.apache.kafka.clients.producer.ProducerRecord,org.apache.kafka.clients.producer.Callback)">Kafka 4.4 tråder som kjører producer-callbacks</a>
      */
-    private void publishStoredRecords(List<StoredProducerRecord> records) {
+    private int publishStoredRecords(List<StoredProducerRecord> records) {
         var idsToDelete = kafkaProducerRecordPublisher.publishStoredRecords(records);
         producerRepository.deleteRecords(idsToDelete);
+        return idsToDelete.size();
     }
 }
