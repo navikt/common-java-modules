@@ -55,7 +55,7 @@ testcontainers = "2.0.5"
 h2 = "2.5.252"
 postgres = "42.7.15"
 hikari = "7.1.0"
-awaitility = "4.4.0"
+awaitility = "4.4.1"
 
 # Disse slås opp dynamisk av build-logic for Maven-POM-er eller verktøyversjoner.
 istack = "4.2.1"
